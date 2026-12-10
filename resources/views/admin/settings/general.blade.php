@@ -74,8 +74,7 @@
     </section>
 
     {{-- Redes --}}
-    <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow"
-             x-data="{ rateAuto: @js((bool) old('divisa_enabled', $values['divisa_enabled'] ?? false)) }">
+    <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow">
         <h2 class="mb-base font-heading text-title-lg text-on-surface">
             {{ __('admin/settings.general.social_heading') }}
         </h2>
@@ -94,7 +93,8 @@
     </section>
 
     {{-- Moneda --}}
-    <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow">
+    <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow"
+             x-data="{ rateAuto: @js((bool) old('divisa_enabled', $values['divisa_enabled'] ?? false)) }">
         <h2 class="mb-base font-heading text-title-lg text-on-surface">
             {{ __('admin/settings.currency.heading') }}
         </h2>
