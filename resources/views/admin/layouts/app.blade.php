@@ -116,6 +116,15 @@
         </div>
 
         <div class="flex items-center gap-sm">
+            <div class="hidden items-center gap-xs border-r border-outline-variant/40 pr-sm sm:flex"
+                 aria-label="Tasa de referencia del dólar">
+                <span class="material-symbols-outlined text-[20px] text-secondary" aria-hidden="true">currency_exchange</span>
+                <div class="text-caption leading-tight text-on-surface-variant">
+                    <p class="font-semibold text-on-surface">Dólar · BCRD</p>
+                    <p>Venta: <span class="tabular-nums">{{ setting('divisa_rate_sell') !== null ? 'RD$ '.number_format((float) setting('divisa_rate_sell'), 4) : '—' }}</span></p>
+                    <p>Compra: <span class="tabular-nums">{{ setting('divisa_rate_buy') !== null ? 'RD$ '.number_format((float) setting('divisa_rate_buy'), 4) : '—' }}</span></p>
+                </div>
+            </div>
             <a href="{{ url('/') }}" target="_blank" rel="noopener"
                class="hidden items-center gap-base rounded-lg border border-outline-variant px-sm py-xs
                       text-label-md text-on-surface transition-colors hover:bg-surface-container-low sm:flex">
@@ -157,6 +166,13 @@
             </div>
         </div>
     </header>
+
+    <div class="flex flex-wrap items-center justify-center gap-x-sm gap-y-1 border-b border-outline-variant/40 bg-surface-container-lowest px-margin-mobile py-xs text-caption text-on-surface-variant sm:hidden"
+         aria-label="Tasa de referencia del dólar">
+        <span class="font-semibold text-on-surface">Dólar · BCRD</span>
+        <span>Venta: <span class="tabular-nums">{{ setting('divisa_rate_sell') !== null ? 'RD$ '.number_format((float) setting('divisa_rate_sell'), 4) : '—' }}</span></span>
+        <span>Compra: <span class="tabular-nums">{{ setting('divisa_rate_buy') !== null ? 'RD$ '.number_format((float) setting('divisa_rate_buy'), 4) : '—' }}</span></span>
+    </div>
 
     <main class="mx-auto max-w-[1440px] px-margin-mobile py-md md:px-gutter">
         @yield('content')

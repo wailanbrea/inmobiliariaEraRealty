@@ -41,6 +41,8 @@
         </linearGradient>
     </defs>
 
+    <line x1="0" y1="29" x2="100" y2="29" stroke="{{ $color }}" stroke-opacity="0.15" vector-effect="non-scaling-stroke" />
+
     @if ($area)
         <polygon points="{{ $area }}" fill="url(#{{ $id }})"/>
     @endif

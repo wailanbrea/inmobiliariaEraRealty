@@ -25,7 +25,7 @@
         {{ __('admin/reports.empty') }}
     </p>
 @else
-    <dl class="space-y-xs">
+    <dl class="space-y-sm">
         @foreach ($lista as $fila)
             @php
                 $porcentaje = round(($fila['total'] / $suma) * 100, 1);
@@ -43,7 +43,7 @@
                     </dd>
                 </div>
 
-                <div class="mt-1 h-2 overflow-hidden rounded-full bg-surface-container">
+                <div class="mt-1 h-3 overflow-hidden rounded-full bg-surface-container" aria-hidden="true">
                     {{-- La barra crece al entrar en pantalla y se ensancha al
                          pasar por encima: el movimiento dirige la mirada sin
                          que haga falta leer. --}}

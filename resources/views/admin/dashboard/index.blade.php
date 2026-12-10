@@ -40,7 +40,10 @@
 {{-- ========================= MÉTRICAS ========================= --}}
 @if ($resumen)
     <div class="mb-xs flex flex-wrap items-baseline justify-between gap-xs">
-        <h2 class="font-heading text-title-lg text-on-surface">Últimos 30 días</h2>
+        <div>
+            <h2 class="font-heading text-title-lg text-on-surface">Últimos 30 días</h2>
+            <p class="text-caption text-on-surface-variant">{{ $desde->format('d/m/Y') }} – {{ $hasta->format('d/m/Y') }}</p>
+        </div>
         <a href="{{ route('admin.reports.index') }}"
            class="flex items-center gap-base text-label-md text-secondary hover:underline">
             Ver reportes completos
@@ -54,13 +57,13 @@
 
             <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
                 <div class="flex items-start justify-between gap-xs">
-                    <p class="text-caption uppercase tracking-wider text-on-surface-variant">
+                    <p class="text-label-md text-on-surface-variant">
                         {{ __('admin/reports.metrics.'.$clave) }}
                     </p>
                     <span class="material-symbols-outlined text-[20px] text-outline">{{ $icono }}</span>
                 </div>
 
-                <p class="mt-xs font-heading text-headline-md-mobile text-on-surface">
+                <p class="mt-xs font-heading text-headline-md-mobile font-semibold tabular-nums text-on-surface">
                     {{ number_format($m['valor'], 0, ',', '.') }}
                 </p>
 
@@ -76,7 +79,7 @@
                         <span class="material-symbols-outlined text-[16px]">
                             {{ $sube ? 'trending_up' : 'trending_down' }}
                         </span>
-                        {{ $sube ? '+' : '' }}{{ number_format($m['variacion'], 1, ',', '.') }} %
+                        {{ $sube ? '+' : '' }}{{ number_format($m['variacion'], 1, ',', '.') }} % <span class="text-on-surface-variant">frente a los 30 días anteriores</span>
                     </p>
                 @endif
 
@@ -170,6 +173,7 @@
         <h2 class="mb-xs font-heading text-title-lg text-on-surface">
             {{ __('admin/reports.charts.by_type') }}
         </h2>
+        <p class="mb-sm text-caption text-on-surface-variant">Propiedades publicadas, agrupadas por tipo.</p>
         <x-admin.bar-chart :datos="$porTipo" color="var(--color-chart-leads)" />
     </div>
 
@@ -177,6 +181,7 @@
         <h2 class="mb-xs font-heading text-title-lg text-on-surface">
             {{ __('admin/reports.charts.by_status') }}
         </h2>
+        <p class="mb-sm text-caption text-on-surface-variant">Estado actual de las propiedades publicadas.</p>
         {{-- Cada estado con el color de su chip, para que la grafica y el
              listado de propiedades se lean igual. --}}
         <x-admin.bar-chart :datos="$porEstado" />
