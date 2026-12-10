@@ -65,10 +65,12 @@
                 </div>
 
                 <p class="dashboard-metric-value mt-xs font-semibold tabular-nums text-on-surface">
-                    {{ number_format($m['valor'], 0, ',', '.') }}
+                    {{ number_format($clave === 'publicadas' ? $inventario['publicadas'] : $m['valor'], 0, ',', '.') }}
                 </p>
 
-                @if ($m['variacion'] === null)
+                @if ($clave === 'publicadas')
+                    <p class="text-caption text-on-surface-variant">Total publicado · {{ number_format($m['valor'], 0, ',', '.') }} en los últimos 30 días</p>
+                @elseif ($m['variacion'] === null)
                     <p class="text-caption text-on-surface-variant">{{ __('admin/reports.metrics.no_previous') }}</p>
                 @else
                     @php $sube = $m['variacion'] >= 0; @endphp
@@ -84,11 +86,13 @@
                     </p>
                 @endif
 
-                <div class="dashboard-spark mt-xs">
-                    <x-admin.sparkline :puntos="$serie->pluck($clave)"
-                                       :color="$color" :alto="36"
-                                       aria-label="{{ __('admin/reports.metrics.'.$clave) }}" />
-                </div>
+                @if ($clave !== 'publicadas')
+                    <div class="dashboard-spark mt-xs">
+                        <x-admin.sparkline :puntos="$serie->pluck($clave)"
+                                           :color="$color" :alto="36"
+                                           aria-label="{{ __('admin/reports.metrics.'.$clave) }}" />
+                    </div>
+                @endif
             </div>
         @endforeach
     </div>
