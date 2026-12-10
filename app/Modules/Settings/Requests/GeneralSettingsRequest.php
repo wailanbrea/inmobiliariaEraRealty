@@ -34,6 +34,10 @@ class GeneralSettingsRequest extends FormRequest
 
             'currency_default' => ['required', 'in:USD,DOP'],
             'currency_usd_to_dop' => ['required', 'numeric', 'min:1', 'max:1000'],
+            'divisa_enabled' => ['sometimes', 'boolean'],
+            'divisa_interval_hours' => ['sometimes', 'integer', 'in:1,2,3,6,12,24'],
+            'divisa_rate_side' => ['sometimes', 'in:buy,sell'],
+            'divisa_api_key' => ['nullable', 'string', 'max:255'],
 
             // Capa 1-2: extension y tamano. Capa 3: RealImage mira el contenido.
             // Capa 4 (reescritura) la aplica SettingsImageService.

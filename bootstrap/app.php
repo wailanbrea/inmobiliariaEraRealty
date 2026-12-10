@@ -68,6 +68,7 @@ return Application::configure(basePath: dirname(__DIR__))
         ]);
     })
     ->withExceptions(function (Exceptions $exceptions): void {
+        $exceptions->dontFlash(['divisa_api_key']);
         // Un formulario de login abierto durante mucho tiempo puede conservar
         // un token CSRF anterior a la sesion actual. Se renueva solo el login;
         // el resto del panel mantiene el 419 para no ocultar errores CSRF.

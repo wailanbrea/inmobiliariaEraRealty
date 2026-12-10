@@ -107,7 +107,7 @@
                            :options="['USD' => 'USD — Dólar estadounidense', 'DOP' => 'DOP — Peso dominicano']" />
 
             <x-admin.field name="currency_usd_to_dop" :label="__('admin/settings.currency.usd_to_dop')"
-                           type="number" step="0.01" :value="$values['currency_usd_to_dop']" required
+                           type="number" step="0.0001" :value="$values['currency_usd_to_dop']" required
                            :help="__('admin/settings.currency.rate_help')" />
         </div>
 
@@ -118,6 +118,44 @@
                 ]) }}
             </p>
         @endif
+
+        @php
+            $divisa = app(\App\Modules\Settings\Services\DivisaRateService::class);
+            $proximaConsulta = $divisa->nextAttempt();
+            $tieneClave = filled(app(\App\Modules\Settings\Services\SettingsService::class)->raw('divisa_api_key'));
+        @endphp
+        <div class="mt-md space-y-sm border-t border-outline-variant/40 pt-md">
+            <h3 class="font-heading text-title-md">Actualización automática con Divisa.do</h3>
+            <p class="text-body-md text-on-surface-variant">Referencia del Banco Central. Las consultas se distribuyen durante el mes; se conserva la última tasa válida si falla el servicio.</p>
+            <input type="hidden" name="divisa_enabled" value="0">
+            <label class="flex items-center gap-xs">
+                <input type="checkbox" name="divisa_enabled" value="1" @checked(old('divisa_enabled', $values['divisa_enabled'] ?? false))>
+                Activar actualización automática
+            </label>
+            <div class="grid gap-sm md:grid-cols-2">
+                <x-admin.field name="divisa_interval_hours" label="Intervalo entre consultas" type="select"
+                    :value="$values['divisa_interval_hours'] ?? 6" :options="[1 => 'Cada hora', 2 => 'Cada 2 horas', 3 => 'Cada 3 horas', 6 => 'Cada 6 horas', 12 => 'Cada 12 horas', 24 => 'Cada 24 horas']" />
+                <x-admin.field name="divisa_rate_side" label="Tasa del Banco Central" type="select"
+                    :value="$values['divisa_rate_side'] ?? 'sell'" :options="['sell' => 'Venta', 'buy' => 'Compra']" />
+                <x-admin.field name="divisa_api_key" label="Clave API de Divisa.do" type="password" autocomplete="new-password"
+                    :help="$tieneClave ? 'Hay una clave guardada. Déjalo vacío para conservarla.' : 'Introduce la clave para activar la consulta automática.'" />
+            </div>
+            @if ($proximaConsulta)
+                <div x-data="{ seconds: 0, timer: null, init() { const target = Date.parse(this.$el.dataset.next); const tick = () => { this.seconds = Math.max(0, Math.ceil((target - Date.now()) / 1000)) }; tick(); this.timer = setInterval(tick, 1000) }, destroy() { clearInterval(this.timer) } }"
+                     data-next="{{ $proximaConsulta->toIso8601String() }}" class="text-body-md text-on-surface-variant">
+                    Próxima consulta: <strong x-text="seconds > 0 ? Math.floor(seconds / 3600) + ' h ' + Math.floor(seconds % 3600 / 60) + ' min ' + seconds % 60 + ' s' : 'pendiente de ejecución'"></strong>
+                    <span> · {{ $proximaConsulta->timezone('America/Santo_Domingo')->format('d/m/Y H:i') }} (hora dominicana)</span>
+                </div>
+            @else
+                <p class="text-body-md text-on-surface-variant">Activa la actualización e introduce la clave para programar la próxima consulta.</p>
+            @endif
+            @if (setting('divisa_last_success_at'))
+                <p class="text-caption text-on-surface-variant">Última consulta exitosa: {{ \Carbon\Carbon::parse(setting('divisa_last_success_at'))->timezone('America/Santo_Domingo')->format('d/m/Y H:i') }} (hora dominicana).</p>
+            @endif
+            @if (setting('divisa_last_error'))
+                <p role="alert" class="text-body-md text-error">{{ setting('divisa_last_error') }}</p>
+            @endif
+        </div>
     </section>
 
     {{-- Pie --}}

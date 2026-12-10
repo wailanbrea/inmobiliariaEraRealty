@@ -46,12 +46,19 @@ class SettingsController extends Controller
             'social_facebook', 'social_instagram', 'social_youtube',
             'social_tiktok', 'social_linkedin',
             'currency_default', 'currency_usd_to_dop',
+            'divisa_enabled', 'divisa_interval_hours', 'divisa_rate_side',
         ]));
     }
 
     public function updateGeneral(GeneralSettingsRequest $request): RedirectResponse
     {
         $this->storeImages($request, self::IMAGES['general']);
+
+        $rateChanged = (string) $request->input('currency_usd_to_dop') !== (string) $this->settings->raw('currency_usd_to_dop');
+
+        if ($request->filled('divisa_api_key')) {
+            $this->settings->set('divisa_api_key', $request->input('divisa_api_key'));
+        }
 
         $this->settings->setMany(array_merge(
             $request->safe()->only([
@@ -60,11 +67,12 @@ class SettingsController extends Controller
                 'social_facebook', 'social_instagram', 'social_youtube',
                 'social_tiktok', 'social_linkedin',
                 'currency_default', 'currency_usd_to_dop',
+                'divisa_enabled', 'divisa_interval_hours', 'divisa_rate_side',
             ]),
             $this->translatable($request, self::TRANSLATABLE['general']),
         ));
 
-        if ($request->filled('currency_usd_to_dop')) {
+        if ($rateChanged && $request->filled('currency_usd_to_dop')) {
             $this->settings->set('currency_rate_updated_at', now()->toDateTimeString());
         }
 

@@ -28,3 +28,8 @@ Schedule::command('audit:prune --force')
 // borrado lo decide una persona mirando la lista.
 Schedule::command('media:prune')
     ->monthlyOn(1, '03:45');
+
+Schedule::call(fn () => app(\App\Modules\Settings\Services\DivisaRateService::class)->updateIfDue())
+    ->name('divisa:update-rate')
+    ->everyMinute()
+    ->withoutOverlapping();
