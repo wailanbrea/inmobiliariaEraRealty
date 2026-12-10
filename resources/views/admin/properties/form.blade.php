@@ -208,8 +208,10 @@
                 :options="['' => __('admin/properties.select.none')] +
                           collect(\App\Enums\PricePeriod::cases())->mapWithKeys(fn($p) => [$p->value => $p->label()])->all()" />
 
-            <x-admin.field name="maintenance_fee" :label="__('admin/properties.fields.maintenance_fee')"
-                type="number" step="0.01" :value="$property->maintenance_fee" />
+            <x-admin.field name="maintenance_fee_dop" :label="__('admin/properties.fields.maintenance_fee').' (RD$)'"
+                type="number" min="0" step="0.01" :value="$property->maintenance_fee_dop" />
+            <x-admin.field name="maintenance_fee_usd" :label="__('admin/properties.fields.maintenance_fee').' (US$)'"
+                type="number" min="0" step="0.01" :value="$property->maintenance_fee_usd" />
         </div>
     </section>
 

@@ -216,8 +216,10 @@
                         'property.specs.land_area' => $property->land_area ? number_format($property->land_area, 0).' m²' : null,
                         'property.specs.floor' => $property->floor_level,
                         'property.specs.year_built' => $property->year_built,
-                        'property.specs.maintenance' => $property->maintenance_fee
-                            ? $property->currency->format($property->maintenance_fee) : null,
+                        'property.specs.maintenance' => implode(' / ', array_filter([
+                            $property->maintenance_fee_dop !== null ? 'RD$ '.number_format($property->maintenance_fee_dop, 2) : null,
+                            $property->maintenance_fee_usd !== null ? 'US$ '.number_format($property->maintenance_fee_usd, 2) : null,
+                        ])) ?: null,
                         'property.specs.furnished' => $property->is_furnished ? __('properties.show.yes') : null,
                     ] as $etiqueta => $valor)
                         @continue(blank($valor))

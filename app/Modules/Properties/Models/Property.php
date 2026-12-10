@@ -46,7 +46,7 @@ class Property extends Model
 
     protected $fillable = [
         'reference_code', 'operation_type', 'property_type_id', 'status',
-        'price', 'currency', 'price_period', 'maintenance_fee',
+        'price', 'currency', 'price_period', 'maintenance_fee', 'maintenance_fee_dop', 'maintenance_fee_usd',
         'province_id', 'city_id', 'sector_id', 'address',
         'show_exact_location', 'latitude', 'longitude',
         'bedrooms', 'bathrooms', 'parking_spaces',
@@ -72,6 +72,8 @@ class Property extends Model
             'price_period' => PricePeriod::class,
             'price' => 'decimal:2',
             'maintenance_fee' => 'decimal:2',
+            'maintenance_fee_dop' => 'decimal:2',
+            'maintenance_fee_usd' => 'decimal:2',
             'bathrooms' => 'decimal:1',
             'construction_area' => 'decimal:2',
             'land_area' => 'decimal:2',

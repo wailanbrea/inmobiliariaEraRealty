@@ -45,7 +45,8 @@ class PropertyRequest extends FormRequest
             'price' => ['nullable', 'numeric', 'min:0', 'max:999999999'],
             'currency' => ['required', Rule::enum(Currency::class)],
             'price_period' => ['nullable', Rule::enum(PricePeriod::class)],
-            'maintenance_fee' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'maintenance_fee_dop' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
+            'maintenance_fee_usd' => ['nullable', 'numeric', 'min:0', 'max:9999999'],
 
             // --- Ubicacion ---
             'province_id' => ['nullable', 'exists:provinces,id'],

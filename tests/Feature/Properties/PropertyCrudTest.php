@@ -407,3 +407,13 @@ it('no expone las ubicaciones sin sesion', function () {
     $this->get("/admin/ubicaciones/ciudades/{$provincia->id}")
         ->assertRedirect(route('admin.login'));
 });
+
+it('guarda las dos cuotas y rechaza un codigo repetido o vacio', function () {
+    $datos = datosPropiedad(['maintenance_fee_dop' => '3000.75', 'maintenance_fee_usd' => '50.25']);
+    $this->actingAs($this->admin)->post('/admin/propiedades', $datos)->assertSessionHasNoErrors();
+    $propiedad = Property::where('reference_code', 'CAP-42')->sole();
+    expect($propiedad->maintenance_fee_dop)->toBe('3000.75')
+        ->and($propiedad->maintenance_fee_usd)->toBe('50.25');
+    $this->post('/admin/propiedades', $datos)->assertSessionHasErrors('reference_code');
+    $this->post('/admin/propiedades', datosPropiedad(['reference_code' => '']))->assertSessionHasErrors('reference_code');
+});
