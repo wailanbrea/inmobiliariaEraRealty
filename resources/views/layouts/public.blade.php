@@ -220,7 +220,9 @@
                                class="flex size-10 items-center justify-center rounded-full
                                       bg-on-primary-fixed-variant/20 transition-colors
                                       hover:bg-on-primary-fixed-variant/40">
-                                <span class="material-symbols-outlined text-on-secondary-container">link</span>
+                                <img src="{{ asset('images/social/'.substr($key, 7).'.svg') }}"
+                                     alt="" aria-hidden="true" width="20" height="20"
+                                     class="size-5 object-contain brightness-0 invert">
                             </a>
                         </li>
                     @endforeach
