@@ -29,7 +29,10 @@ Schedule::command('audit:prune --force')
 Schedule::command('media:prune')
     ->monthlyOn(1, '03:45');
 
-Schedule::call(fn () => app(\App\Modules\Settings\Services\DivisaRateService::class)->updateIfDue())
-    ->name('divisa:update-rate')
+Artisan::command('divisa:update-rate', function () {
+    app(\App\Modules\Settings\Services\DivisaRateService::class)->updateIfDue();
+})->purpose('Actualiza la tasa de cambio de Divisa si corresponde');
+
+Schedule::command('divisa:update-rate')
     ->everyMinute()
     ->withoutOverlapping();
