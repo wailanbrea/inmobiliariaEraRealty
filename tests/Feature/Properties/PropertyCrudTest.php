@@ -25,6 +25,7 @@ beforeEach(function () {
 function datosPropiedad(array $extra = []): array
 {
     return array_merge([
+        'reference_code' => 'CAP-42',
         'operation_type' => OperationType::Sale->value,
         'property_type_id' => PropertyType::first()->id,
         'status' => PropertyStatus::Draft->value,
@@ -72,7 +73,7 @@ it('crea una propiedad con sus dos traducciones', function () {
     $property = Property::first();
 
     expect($property)->not->toBeNull()
-        ->and($property->reference_code)->toStartWith('ERA-')
+        ->and($property->reference_code)->toBe('CAP-42')
         ->and($property->translations)->toHaveCount(2)
         ->and($property->created_by_user_id)->toBe($this->admin->id);
 

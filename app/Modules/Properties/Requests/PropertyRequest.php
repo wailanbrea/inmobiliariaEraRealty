@@ -30,7 +30,13 @@ class PropertyRequest extends FormRequest
      */
     public function rules(): array
     {
+        $uniqueCode = Rule::unique('properties', 'reference_code');
+        if ($property = $this->route('property')) {
+            $uniqueCode->ignore($property);
+        }
+
         $rules = [
+            'reference_code' => ['required', 'string', 'max:30', $uniqueCode],
             'operation_type' => ['required', Rule::enum(OperationType::class)],
             'property_type_id' => ['required', 'exists:property_types,id'],
             'status' => ['required', Rule::enum(PropertyStatus::class)],

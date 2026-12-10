@@ -375,3 +375,31 @@
     scroll-behavior: auto !important;
   }
 }
+
+.era-login-logo {
+    width: min(14rem, 100%);
+    height: auto;
+    max-height: 6rem;
+    object-fit: contain;
+    object-position: left center;
+}
+
+.era-login-glow {
+    position: absolute;
+    inset: -6%;
+    pointer-events: none;
+    background:
+        linear-gradient(135deg, rgb(8 30 56 / 78%), rgb(12 44 78 / 43%) 52%, rgb(6 24 48 / 78%)),
+        var(--login-property-photo) center / cover no-repeat;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    .era-login-glow {
+        animation: era-login-drift 14s ease-in-out infinite alternate;
+    }
+}
+
+@keyframes era-login-drift {
+    from { transform: translate(-3%, -2%); }
+    to { transform: translate(4%, 3%); }
+}

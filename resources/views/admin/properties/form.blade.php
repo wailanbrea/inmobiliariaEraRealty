@@ -160,6 +160,9 @@
         @endif
 
         <div class="grid gap-sm md:grid-cols-3">
+            <x-admin.field name="reference_code" :label="__('admin/properties.fields.reference_code')"
+                required maxlength="30" :value="$property->reference_code" />
+
             <x-admin.field name="operation_type" :label="__('admin/properties.fields.operation_type')"
                 type="select" required :value="$property->operation_type?->value"
                 :options="collect($operations)->mapWithKeys(fn($o) => [$o->value => $o->label()])->all()" />

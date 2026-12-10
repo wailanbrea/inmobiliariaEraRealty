@@ -35,7 +35,7 @@ beforeEach(function () {
  *  compara por prefijo y no por el nombre del fichero fuente. */
 function paquetesDe(string $html): array
 {
-    preg_match_all('#/build/assets/([a-zA-Z-]+)-[A-Za-z0-9_-]+\.js#', $html, $m);
+    preg_match_all('#/build/assets/([a-zA-Z-]+)-[A-Za-z0-9_-]{8}\.js#', $html, $m);
 
     return array_values(array_unique($m[1]));
 }

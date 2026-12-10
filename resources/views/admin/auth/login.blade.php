@@ -3,21 +3,17 @@
 @section('title', 'Iniciar sesión')
 
 @section('content')
-{{--
-    Pantalla partida: a la izquierda la fotografía (que es el activo principal
-    de una inmobiliaria), a la derecha el formulario. En móvil la imagen
-    desaparece y el formulario ocupa todo el ancho.
---}}
 <div class="flex min-h-full">
 
     {{-- Panel izquierdo --}}
-    <div class="relative hidden w-1/2 lg:block bg-primary-container">
-        <div class="absolute inset-0 bg-gradient-to-t from-primary-container via-primary-container/70 to-primary-container/30"></div>
+    <div class="relative hidden w-1/2 overflow-hidden lg:block bg-primary-container">
+        <div aria-hidden="true" class="era-login-glow"
+             style="--login-property-photo: url('{{ asset('storage/content_sections/hero-cap-cana-9618fb43.webp') }}')"></div>
 
         <div class="relative z-10 flex h-full flex-col justify-between p-xl">
             <div class="flex items-center gap-xs">
-                <span class="material-symbols-outlined text-[32px] text-secondary-fixed-dim">real_estate_agent</span>
-                <span class="text-title-lg font-bold text-on-secondary-container">{{ config('app.name') }}</span>
+                <img src="{{ asset('storage/'.(setting('site_logo_dark') ?: 'brand/era-mv-realty-logo-light-clean.webp')) }}"
+                     alt="{{ config('app.name') }}" class="era-login-logo">
             </div>
 
             <div>
@@ -40,8 +36,8 @@
         <div class="mx-auto w-full max-w-sm">
 
             <div class="mb-lg flex items-center gap-xs lg:hidden">
-                <span class="material-symbols-outlined text-[32px] text-secondary">real_estate_agent</span>
-                <span class="text-title-lg font-bold text-secondary">{{ config('app.name') }}</span>
+                <img src="{{ asset('storage/'.(setting('site_logo') ?: 'brand/era-mv-realty-logo-clean.webp')) }}"
+                     alt="{{ config('app.name') }}" class="era-login-logo">
             </div>
 
             <h1 class="font-heading text-headline-md text-on-surface">Iniciar sesión</h1>

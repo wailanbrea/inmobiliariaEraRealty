@@ -51,24 +51,19 @@
 
             {{-- Cifras contadas de la base de datos, no inventadas --}}
             <div class="lg:col-span-5">
-                <dl class="grid grid-cols-2 gap-sm">
-                    @foreach ([
-                        ['published', $stats['published'], 'home_work'],
-                        ['closed', $stats['sold'], 'handshake'],
-                    ] as [$clave, $valor, $icono])
-                        <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest
+                <dl>
+                    <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest
                                     p-md text-center ambient-shadow">
                             <span class="material-symbols-outlined mb-xs text-[28px] text-secondary">
-                                {{ $icono }}
+                                home_work
                             </span>
                             <dd class="font-heading text-headline-md-mobile text-on-surface">
-                                {{ number_format($valor, 0) }}
+                                {{ number_format($publishedCount, 0) }}
                             </dd>
                             <dt class="mt-base text-caption uppercase tracking-wider text-on-surface-variant">
-                                {{ __("about.stats.{$clave}") }}
+                                {{ __('about.stats.published') }}
                             </dt>
                         </div>
-                    @endforeach
                 </dl>
 
                 @if ($story?->imageUrl())

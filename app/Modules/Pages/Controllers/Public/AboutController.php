@@ -26,12 +26,7 @@ class AboutController extends Controller
             'team' => Agent::active()->get(),
 
             // Cifras reales, no inventadas: se cuentan de la base de datos.
-            'stats' => [
-                'published' => Property::published()->count(),
-                'sold' => Property::query()
-                    ->whereIn('status', ['sold', 'rented'])
-                    ->count(),
-            ],
+            'publishedCount' => Property::published()->count(),
         ]);
     }
 }

@@ -76,7 +76,7 @@ it('cuenta las propiedades publicadas de verdad', function () {
     expect(Property::published()->count())->toBe(3);
 });
 
-it('cuenta como cerradas las vendidas y alquiladas', function () {
+it('mantiene privadas las operaciones cerradas', function () {
     Property::factory()->count(2)->create([
         'property_type_id' => PropertyType::first()->id,
         'status' => PropertyStatus::Sold,
@@ -91,8 +91,7 @@ it('cuenta como cerradas las vendidas y alquiladas', function () {
 
     $this->get('/sobre-nosotros')
         ->assertOk()
-        ->assertSee('Operaciones cerradas', escape: false)
-        ->assertSee('3', escape: false);
+        ->assertDontSee('Operaciones cerradas', escape: false);
 });
 
 /*
