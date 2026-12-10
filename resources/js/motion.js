@@ -53,8 +53,8 @@ function initReveals() {
                 observer.unobserve(entry.target)
             })
         },
-        // 15 % de margen inferior negativo = se dispara al 85 % del viewport.
-        { rootMargin: '0px 0px -15% 0px', threshold: 0 }
+        // Dispara el revelado cerca del borde inferior del viewport.
+        { rootMargin: '0px 0px -5% 0px', threshold: 0 }
     )
 
     targets.forEach((el) => observer.observe(el))
@@ -62,19 +62,19 @@ function initReveals() {
 
 /**
  * Escalona los hermanos de una rejilla sin tener que escribir el retardo en
- * cada tarjeta desde Blade. Se limita a 8 para que la ultima tarjeta de una
- * lista larga no espere casi un segundo.
+ * cada tarjeta desde Blade. Se limita a 4 para que la ultima tarjeta de una
+ * lista larga aparezca sin una espera prolongada.
  */
 function staggerGroups() {
     document.querySelectorAll('[data-reveal-group]').forEach((group) => {
-        const step = Number(group.dataset.revealGroup) || 80
+        const step = Math.min(Number(group.dataset.revealGroup) || 50, 50)
 
         Array.from(group.children).forEach((child, index) => {
             const target = child.matches('[data-reveal]')
                 ? child
                 : child.querySelector('[data-reveal]')
 
-            if (target) target.dataset.revealDelay = Math.min(index, 8) * step
+            if (target) target.dataset.revealDelay = Math.min(index, 4) * step
         })
     })
 }
@@ -340,7 +340,7 @@ export function initMotion() {
 
     // El parallax necesita GSAP, asi que solo se pide en pantallas donde el
     // presupuesto lo permite. En movil este import nunca ocurre.
-    if (window.matchMedia('(min-width: 768px)').matches) {
+    if (window.matchMedia('(min-width: 768px) and (prefers-reduced-motion: no-preference)').matches) {
         import('./motion-scroll.js')
             .then(({ initScrollMotion }) => initScrollMotion())
             .catch(() => {

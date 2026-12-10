@@ -22,12 +22,9 @@ initPropertyFilters()
 /**
  * Capa de efectos (GSAP + Lenis).
  *
- * La portada de este sitio depende de movimiento cinematografico para no
- * verse plana. Se fuerza el movimiento del hero aun si el entorno del VPS
- * reporta prefers-reduced-motion, que es comun en sesiones remotas.
+ * Las animaciones respetan la preferencia de movimiento del dispositivo.
  *
  * Ver docs/13_MOTION_AND_EFFECTS.md seccion 2.
  */
-document.documentElement.dataset.forceMotion = 'true'
 import('./motion.js').then(({ initMotion }) => initMotion())
 import('./compare.js').then(({ initCompareFlight }) => initCompareFlight())

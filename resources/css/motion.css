@@ -28,8 +28,8 @@
   opacity: 1;
   transform: none;
   transition:
-    opacity 600ms var(--ease-out-quart),
-    transform 600ms var(--ease-out-quart);
+    opacity 400ms var(--ease-out-quart),
+    transform 400ms var(--ease-out-quart);
 }
 
 /* ----------------------------------------------------------------------------
@@ -59,7 +59,7 @@
 */
 @keyframes ken-burns {
   from { transform: scale(1.02) translate3d(0, 0, 0); }
-  to   { transform: scale(1.12) translate3d(-2.5%, -1.5%, 0); }
+  to   { transform: scale(1.07) translate3d(-1%, -0.6%, 0); }
 }
 
 .is-ken-burns {
@@ -68,7 +68,7 @@
 }
 
 /* --- Barrido de luz -------------------------------------------------------
-   Una banda diagonal de luz cruza el hero cada nueve segundos, como el
+   Una banda diagonal de luz cruza el hero periodicamente, como el
    reflejo que recorre una superficie de cristal.
 
    Es el efecto que hace que el hero se vea VIVO en cualquier momento, no
@@ -103,7 +103,7 @@
   );
   transform: rotate(18deg) translate3d(0, 0, 0);
   will-change: transform;
-  animation: hero-sweep 9s var(--ease-in-out-quart) infinite;
+  animation: hero-sweep 14s var(--ease-in-out-quart) infinite;
 }
 
 @keyframes hero-sweep {

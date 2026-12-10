@@ -20,7 +20,7 @@ gsap.registerPlugin(ScrollTrigger)
  * GSAP y se le desactiva su suavizado de tiempo propio.
  */
 function initSmoothScroll() {
-    const lenis = new Lenis({ lerp: 0.08, wheelMultiplier: 1 })
+    const lenis = new Lenis({ lerp: 0.16, wheelMultiplier: 1 })
 
     lenis.on('scroll', ScrollTrigger.update)
 
