@@ -6,6 +6,15 @@ return [
     'detail' => 'Detalle del lead',
     'updated' => 'Lead actualizado correctamente.',
 
+    'sources' => [
+        'contact_page' => 'Página de contacto',
+        'property_detail' => 'Detalle de propiedad',
+        'publish_property' => 'Publicar propiedad',
+        'investment_page' => 'Página de inversión',
+        'whatsapp_click' => 'WhatsApp',
+        'news_contact' => 'Noticias',
+    ],
+
     'filters' => [
         'search' => 'Nombre, correo o teléfono',
         'status' => 'Estado',

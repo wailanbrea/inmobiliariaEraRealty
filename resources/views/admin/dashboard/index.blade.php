@@ -3,6 +3,7 @@
 @section('title', 'Dashboard')
 
 @section('content')
+<div class="dashboard-overview">
 @php
     $tarjetas = [
         ['leads',      'contact_page', 'var(--color-chart-leads)'],
@@ -22,10 +23,10 @@
 
 {{-- ========================== AVISOS ========================== --}}
 @if ($avisos->isNotEmpty())
-    <div class="mb-md grid grid-cols-1 gap-sm sm:grid-cols-3">
+    <div class="dashboard-alerts mb-md grid grid-cols-1 gap-sm sm:grid-cols-3">
         @foreach ($avisos as [$clave, $icono, $ruta, $etiqueta])
             <a href="{{ route($ruta) }}" data-touch-target
-               class="flex items-center gap-sm rounded-xl border border-tertiary-fixed/50
+               class="dashboard-alert flex items-center gap-sm rounded-xl border border-tertiary-fixed/50
                       bg-tertiary-fixed/15 p-sm transition-colors hover:bg-tertiary-fixed/25">
                 <span class="material-symbols-outlined text-[28px] text-on-tertiary-fixed">{{ $icono }}</span>
                 <div>
@@ -39,7 +40,7 @@
 
 {{-- ========================= MÉTRICAS ========================= --}}
 @if ($resumen)
-    <div class="mb-xs flex flex-wrap items-baseline justify-between gap-xs">
+    <div class="dashboard-heading mb-xs flex flex-wrap items-baseline justify-between gap-xs">
         <div>
             <h2 class="font-heading text-title-lg text-on-surface">Últimos 30 días</h2>
             <p class="text-caption text-on-surface-variant">{{ $desde->format('d/m/Y') }} – {{ $hasta->format('d/m/Y') }}</p>
@@ -51,19 +52,19 @@
         </a>
     </div>
 
-    <div class="grid grid-cols-1 gap-sm sm:grid-cols-2 xl:grid-cols-4">
+    <div class="dashboard-metrics grid grid-cols-1 gap-sm sm:grid-cols-2 xl:grid-cols-4">
         @foreach ($tarjetas as [$clave, $icono, $color])
             @php $m = $resumen[$clave]; @endphp
 
-            <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
+            <div class="dashboard-metric rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
                 <div class="flex items-start justify-between gap-xs">
                     <p class="text-label-md text-on-surface-variant">
                         {{ __('admin/reports.metrics.'.$clave) }}
                     </p>
-                    <span class="material-symbols-outlined text-[20px] text-outline">{{ $icono }}</span>
+                    <span class="dashboard-metric-icon material-symbols-outlined text-[20px]" aria-hidden="true">{{ $icono }}</span>
                 </div>
 
-                <p class="mt-xs font-heading text-headline-md-mobile font-semibold tabular-nums text-on-surface">
+                <p class="dashboard-metric-value mt-xs font-semibold tabular-nums text-on-surface">
                     {{ number_format($m['valor'], 0, ',', '.') }}
                 </p>
 
@@ -83,7 +84,7 @@
                     </p>
                 @endif
 
-                <div class="mt-xs">
+                <div class="dashboard-spark mt-xs">
                     <x-admin.sparkline :puntos="$serie->pluck($clave)"
                                        :color="$color" :alto="36"
                                        aria-label="{{ __('admin/reports.metrics.'.$clave) }}" />
@@ -93,7 +94,28 @@
     </div>
 @endif
 
-<div class="mt-md grid grid-cols-1 gap-sm lg:grid-cols-2">
+{{-- ================== REPARTO DEL CATALOGO ================== --}}
+<div class="dashboard-charts mt-md grid grid-cols-1 gap-sm lg:grid-cols-2">
+    <div class="dashboard-chart rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
+        <h2 class="mb-xs font-heading text-title-lg text-on-surface">
+            {{ __('admin/reports.charts.by_type') }}
+        </h2>
+        <p class="mb-sm text-caption text-on-surface-variant">Propiedades publicadas, agrupadas por tipo.</p>
+        <x-admin.dashboard-bars :datos="$porTipo" />
+    </div>
+
+    <div class="dashboard-chart rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
+        <h2 class="mb-xs font-heading text-title-lg text-on-surface">
+            {{ __('admin/reports.charts.by_status') }}
+        </h2>
+        <p class="mb-sm text-caption text-on-surface-variant">Estado actual de las propiedades publicadas.</p>
+        {{-- Cada estado con el color de su chip, para que la grafica y el
+             listado de propiedades se lean igual. --}}
+        <x-admin.dashboard-bars :datos="$porEstado" />
+    </div>
+</div>
+
+<div class="dashboard-lists mt-md grid grid-cols-1 gap-sm lg:grid-cols-2">
 
     {{-- ======================= ÚLTIMOS LEADS ======================= --}}
     <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
@@ -117,7 +139,7 @@
                             <span class="min-w-0">
                                 <span class="block truncate text-body-md text-on-surface">{{ $lead->name }}</span>
                                 <span class="block truncate text-caption text-on-surface-variant">
-                                    {{ __('lead.source.'.$lead->source->value) }}
+                                    {{ __('admin/leads.sources.'.$lead->source->value) }}
                                     @if ($lead->property) · {{ $lead->property->title }} @endif
                                 </span>
                             </span>
@@ -167,27 +189,6 @@
     @endif
 </div>
 
-{{-- ================== REPARTO DEL CATALOGO ================== --}}
-<div class="mt-md grid grid-cols-1 gap-sm lg:grid-cols-2">
-    <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
-        <h2 class="mb-xs font-heading text-title-lg text-on-surface">
-            {{ __('admin/reports.charts.by_type') }}
-        </h2>
-        <p class="mb-sm text-caption text-on-surface-variant">Propiedades publicadas, agrupadas por tipo.</p>
-        <x-admin.bar-chart :datos="$porTipo" color="var(--color-chart-leads)" />
-    </div>
-
-    <div class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
-        <h2 class="mb-xs font-heading text-title-lg text-on-surface">
-            {{ __('admin/reports.charts.by_status') }}
-        </h2>
-        <p class="mb-sm text-caption text-on-surface-variant">Estado actual de las propiedades publicadas.</p>
-        {{-- Cada estado con el color de su chip, para que la grafica y el
-             listado de propiedades se lean igual. --}}
-        <x-admin.bar-chart :datos="$porEstado" />
-    </div>
-</div>
-
 {{-- ========================= INVENTARIO ========================= --}}
 <div class="mt-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
     <h2 class="mb-xs font-heading text-title-lg text-on-surface">{{ __('admin/reports.inventory.title') }}</h2>
@@ -200,5 +201,6 @@
             </div>
         @endforeach
     </dl>
+</div>
 </div>
 @endsection
