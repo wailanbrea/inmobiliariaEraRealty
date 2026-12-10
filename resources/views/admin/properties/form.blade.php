@@ -23,6 +23,13 @@
     $traducciones = $property->exists
         ? $property->translations->keyBy('locale')
         : collect();
+
+    $monedaMantenimiento = old('maintenance_currency',
+        $property->maintenance_fee_dop !== null && $property->maintenance_fee_usd === null
+            ? 'DOP'
+            : ($property->maintenance_fee_usd !== null && $property->maintenance_fee_dop === null
+                ? 'USD'
+                : ($property->currency?->value ?? 'USD')));
 @endphp
 
 <div class="mb-md flex items-center justify-between gap-sm">
@@ -65,7 +72,7 @@
     </div>
 @endif
 
-<form method="POST" action="{{ $accion }}" x-data="{ tab: 'general', currency: @js(old('currency', $property->currency?->value ?? 'USD')) }">
+<form method="POST" action="{{ $accion }}" x-data="{ tab: 'general', maintenanceCurrency: @js($monedaMantenimiento) }">
     @csrf
     @if (! $esNueva) @method('PUT') @endif
 
@@ -199,22 +206,28 @@
                 type="number" step="0.01" :value="$property->price"
                 :help="__('admin/properties.fields.price_help')" />
 
-            <div @change="currency = $event.target.value">
-                <x-admin.field name="currency" :label="__('admin/properties.fields.currency')"
-                    type="select" required :value="$property->currency?->value"
-                    :options="collect($currencies)->mapWithKeys(fn($c) => [$c->value => $c->value.' — '.$c->label()])->all()" />
-            </div>
+            <x-admin.field name="currency" :label="__('admin/properties.fields.currency')"
+                type="select" required :value="$property->currency?->value"
+                :options="collect($currencies)->mapWithKeys(fn($c) => [$c->value => $c->value.' — '.$c->label()])->all()" />
 
             <x-admin.field name="price_period" :label="__('admin/properties.fields.price_period')"
                 type="select" :value="$property->price_period?->value"
                 :options="['' => __('admin/properties.select.none')] +
                           collect(\App\Enums\PricePeriod::cases())->mapWithKeys(fn($p) => [$p->value => $p->label()])->all()" />
 
-            <div x-show="currency === 'DOP'" x-cloak>
+            <div>
+                <label for="maintenance_currency" class="mb-base block text-caption font-medium text-on-surface-variant">{{ __('admin/properties.fields.maintenance_currency') }}</label>
+                <select id="maintenance_currency" name="maintenance_currency" x-model="maintenanceCurrency"
+                        class="w-full rounded-lg border border-outline-variant bg-surface-container-low px-sm py-xs text-body-md text-on-surface focus:border-secondary focus:ring-1 focus:ring-secondary">
+                    <option value="USD">US$ — {{ __('property.currency.USD') }}</option>
+                    <option value="DOP">RD$ — {{ __('property.currency.DOP') }}</option>
+                </select>
+            </div>
+            <div x-show="maintenanceCurrency === 'DOP'" x-cloak>
                 <x-admin.field name="maintenance_fee_dop" :label="__('admin/properties.fields.maintenance_fee').' (RD$)'"
                     type="number" min="0" step="0.01" :value="$property->maintenance_fee_dop" />
             </div>
-            <div x-show="currency === 'USD'" x-cloak>
+            <div x-show="maintenanceCurrency === 'USD'" x-cloak>
                 <x-admin.field name="maintenance_fee_usd" :label="__('admin/properties.fields.maintenance_fee').' (US$)'"
                     type="number" min="0" step="0.01" :value="$property->maintenance_fee_usd" />
             </div>

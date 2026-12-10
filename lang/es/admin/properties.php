@@ -117,6 +117,7 @@ return [
         'currency' => 'Moneda',
         'price_period' => 'Periodo',
         'maintenance_fee' => 'Cuota de mantenimiento',
+        'maintenance_currency' => 'Moneda del mantenimiento',
 
         'province' => 'Provincia',
         'city' => 'Ciudad',

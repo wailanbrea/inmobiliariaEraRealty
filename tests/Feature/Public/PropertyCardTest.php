@@ -165,3 +165,17 @@ it('el listado no lanza una consulta por tarjeta', function () {
     // sino que NO crezca con el número de tarjetas.
     expect($consultas)->toBeLessThan(20);
 });
+
+it('muestra el mantenimiento en su propia moneda aunque el precio use otra', function (string $currency, string $field, string $amount) {
+    $property = fichaConDatos([
+        'currency' => $currency,
+        $field => 1250.50,
+    ]);
+
+    $this->get('/propiedades/'.$property->slug)
+        ->assertOk()
+        ->assertSee($amount);
+})->with([
+    ['USD', 'maintenance_fee_dop', 'RD$ 1,250.50'],
+    ['DOP', 'maintenance_fee_usd', 'US$ 1,250.50'],
+]);

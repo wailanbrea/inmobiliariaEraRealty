@@ -417,3 +417,25 @@ it('guarda las dos cuotas y rechaza un codigo repetido o vacio', function () {
     $this->post('/admin/propiedades', $datos)->assertSessionHasErrors('reference_code');
     $this->post('/admin/propiedades', datosPropiedad(['reference_code' => '']))->assertSessionHasErrors('reference_code');
 });
+
+it('permite elegir la moneda de mantenimiento independientemente del precio', function (string $priceCurrency, string $maintenanceCurrency) {
+    $field = 'maintenance_fee_'.strtolower($maintenanceCurrency);
+    $this->actingAs($this->admin)
+        ->post('/admin/propiedades', datosPropiedad(['currency' => $priceCurrency, $field => '1200.50']))
+        ->assertSessionHasNoErrors();
+
+    $property = Property::where('reference_code', 'CAP-42')->sole();
+    expect($property->currency->value)->toBe($priceCurrency)
+        ->and($property->{$field})->toBe('1200.50');
+
+    $this->get(route('admin.properties.edit', $property))
+        ->assertOk()
+        ->assertSee('Moneda del mantenimiento')
+        ->assertSee('name="maintenance_currency"', false)
+        ->assertViewHas('property', fn ($p) => $p->{$field} === '1200.50');
+})->with([
+    ['USD', 'USD'],
+    ['USD', 'DOP'],
+    ['DOP', 'USD'],
+    ['DOP', 'DOP'],
+]);
