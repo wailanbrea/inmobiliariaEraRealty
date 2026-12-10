@@ -65,7 +65,7 @@
     </div>
 @endif
 
-<form method="POST" action="{{ $accion }}" x-data="{ tab: 'general' }">
+<form method="POST" action="{{ $accion }}" x-data="{ tab: 'general', currency: @js(old('currency', $property->currency?->value ?? 'USD')) }">
     @csrf
     @if (! $esNueva) @method('PUT') @endif
 
@@ -199,19 +199,25 @@
                 type="number" step="0.01" :value="$property->price"
                 :help="__('admin/properties.fields.price_help')" />
 
-            <x-admin.field name="currency" :label="__('admin/properties.fields.currency')"
-                type="select" required :value="$property->currency?->value"
-                :options="collect($currencies)->mapWithKeys(fn($c) => [$c->value => $c->value.' — '.$c->label()])->all()" />
+            <div @change="currency = $event.target.value">
+                <x-admin.field name="currency" :label="__('admin/properties.fields.currency')"
+                    type="select" required :value="$property->currency?->value"
+                    :options="collect($currencies)->mapWithKeys(fn($c) => [$c->value => $c->value.' — '.$c->label()])->all()" />
+            </div>
 
             <x-admin.field name="price_period" :label="__('admin/properties.fields.price_period')"
                 type="select" :value="$property->price_period?->value"
                 :options="['' => __('admin/properties.select.none')] +
                           collect(\App\Enums\PricePeriod::cases())->mapWithKeys(fn($p) => [$p->value => $p->label()])->all()" />
 
-            <x-admin.field name="maintenance_fee_dop" :label="__('admin/properties.fields.maintenance_fee').' (RD$)'"
-                type="number" min="0" step="0.01" :value="$property->maintenance_fee_dop" />
-            <x-admin.field name="maintenance_fee_usd" :label="__('admin/properties.fields.maintenance_fee').' (US$)'"
-                type="number" min="0" step="0.01" :value="$property->maintenance_fee_usd" />
+            <div x-show="currency === 'DOP'" x-cloak>
+                <x-admin.field name="maintenance_fee_dop" :label="__('admin/properties.fields.maintenance_fee').' (RD$)'"
+                    type="number" min="0" step="0.01" :value="$property->maintenance_fee_dop" />
+            </div>
+            <div x-show="currency === 'USD'" x-cloak>
+                <x-admin.field name="maintenance_fee_usd" :label="__('admin/properties.fields.maintenance_fee').' (US$)'"
+                    type="number" min="0" step="0.01" :value="$property->maintenance_fee_usd" />
+            </div>
         </div>
     </section>
 
