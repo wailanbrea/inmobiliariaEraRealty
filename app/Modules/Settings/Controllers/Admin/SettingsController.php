@@ -54,23 +54,32 @@ class SettingsController extends Controller
     {
         $this->storeImages($request, self::IMAGES['general']);
 
-        $rateChanged = (string) $request->input('currency_usd_to_dop') !== (string) $this->settings->raw('currency_usd_to_dop');
+        $autoEnabled = $request->has('divisa_enabled')
+            ? $request->boolean('divisa_enabled')
+            : (bool) $this->settings->get('divisa_enabled', false);
+        $rateChanged = ! $autoEnabled && (string) $request->input('currency_usd_to_dop') !== (string) $this->settings->raw('currency_usd_to_dop');
 
         if ($request->filled('divisa_api_key')) {
             $this->settings->set('divisa_api_key', $request->input('divisa_api_key'));
         }
 
-        $this->settings->setMany(array_merge(
-            $request->safe()->only([
+        $general = $request->safe()->only([
                 'site_name', 'contact_phone', 'contact_email',
                 'contact_form_recipient_email', 'contact_address',
                 'social_facebook', 'social_instagram', 'social_youtube',
                 'social_tiktok', 'social_linkedin',
                 'currency_default', 'currency_usd_to_dop',
                 'divisa_enabled', 'divisa_interval_hours', 'divisa_rate_side',
-            ]),
-            $this->translatable($request, self::TRANSLATABLE['general']),
-        ));
+            ]);
+        if ($autoEnabled) {
+            unset($general['currency_usd_to_dop']);
+            $side = $request->input('divisa_rate_side', $this->settings->get('divisa_rate_side', 'sell'));
+            $apiRate = $this->settings->raw('divisa_rate_'.$side);
+            if ($apiRate !== null && is_numeric($apiRate) && (float) $apiRate >= 1 && (float) $apiRate <= 1000) {
+                $general['currency_usd_to_dop'] = $apiRate;
+            }
+        }
+        $this->settings->setMany(array_merge($general, $this->translatable($request, self::TRANSLATABLE['general'])));
 
         if ($rateChanged && $request->filled('currency_usd_to_dop')) {
             $this->settings->set('currency_rate_updated_at', now()->toDateTimeString());

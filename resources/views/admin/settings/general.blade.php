@@ -74,7 +74,8 @@
     </section>
 
     {{-- Redes --}}
-    <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow">
+    <section class="rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow"
+             x-data="{ rateAuto: @js((bool) old('divisa_enabled', $values['divisa_enabled'] ?? false)) }">
         <h2 class="mb-base font-heading text-title-lg text-on-surface">
             {{ __('admin/settings.general.social_heading') }}
         </h2>
@@ -108,13 +109,19 @@
 
             <x-admin.field name="currency_usd_to_dop" :label="__('admin/settings.currency.usd_to_dop')"
                            type="number" step="0.0001" :value="$values['currency_usd_to_dop']" required
+                           x-bind:readonly="rateAuto" x-bind:aria-readonly="rateAuto.toString()"
                            :help="__('admin/settings.currency.rate_help')" />
+        </div>
+
+        <div class="mt-sm grid gap-sm md:grid-cols-2" aria-label="Tasas de referencia del Banco Central">
+            <p class="text-body-md">Compra: <strong>{{ setting('divisa_rate_buy') !== null ? 'RD$ '.number_format((float) setting('divisa_rate_buy'), 4) : 'Aún no disponible' }}</strong></p>
+            <p class="text-body-md">Venta: <strong>{{ setting('divisa_rate_sell') !== null ? 'RD$ '.number_format((float) setting('divisa_rate_sell'), 4) : 'Aún no disponible' }}</strong></p>
         </div>
 
         @if (setting('currency_rate_updated_at'))
             <p class="mt-xs text-caption text-on-surface-variant">
                 {{ __('admin/settings.currency.rate_updated', [
-                    'date' => \Carbon\Carbon::parse(setting('currency_rate_updated_at'))->format('d/m/Y H:i'),
+                    'date' => \Carbon\Carbon::parse(setting('currency_rate_updated_at'), 'UTC')->timezone('America/Santo_Domingo')->format('d/m/Y H:i'),
                 ]) }}
             </p>
         @endif
@@ -129,7 +136,7 @@
             <p class="text-body-md text-on-surface-variant">Referencia del Banco Central. Las consultas se distribuyen durante el mes; se conserva la última tasa válida si falla el servicio.</p>
             <input type="hidden" name="divisa_enabled" value="0">
             <label class="flex items-center gap-xs">
-                <input type="checkbox" name="divisa_enabled" value="1" @checked(old('divisa_enabled', $values['divisa_enabled'] ?? false))>
+                <input type="checkbox" name="divisa_enabled" value="1" x-model="rateAuto" @checked(old('divisa_enabled', $values['divisa_enabled'] ?? false))>
                 Activar actualización automática
             </label>
             <div class="grid gap-sm md:grid-cols-2">

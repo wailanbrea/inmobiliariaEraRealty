@@ -53,13 +53,17 @@ class DivisaRateService
                 $rate = collect($rates)->first(fn ($row) => ($row['entityId'] ?? null) === 'bcrd'
                     && ($row['currency'] ?? null) === 'USD'
                     && ($row['stale'] ?? true) === false);
-                $value = $rate[$side] ?? null;
-                if (! is_numeric($value) || (float) $value < 1 || (float) $value > 1000) {
+                $buy = $rate['buy'] ?? null;
+                $sell = $rate['sell'] ?? null;
+                if (! is_numeric($buy) || (float) $buy < 1 || (float) $buy > 1000
+                    || ! is_numeric($sell) || (float) $sell < 1 || (float) $sell > 1000) {
                     throw new \RuntimeException('No hay una tasa vigente del Banco Central.');
                 }
 
                 $this->settings->setMany([
-                    'currency_usd_to_dop' => $value,
+                    'divisa_rate_buy' => $buy,
+                    'divisa_rate_sell' => $sell,
+                    'currency_usd_to_dop' => $side === 'buy' ? $buy : $sell,
                     'currency_rate_updated_at' => now('UTC')->toDateTimeString(),
                     'divisa_last_success_at' => now('UTC')->toIso8601String(),
                     'divisa_last_error' => null,

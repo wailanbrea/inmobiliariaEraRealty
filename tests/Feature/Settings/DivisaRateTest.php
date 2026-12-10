@@ -25,9 +25,26 @@ it('actualiza con la tasa elegida del banco central y respeta el intervalo', fun
     $service = app(DivisaRateService::class);
     expect($service->updateIfDue())->toBeTrue()
         ->and($this->settings->get('currency_usd_to_dop'))->toBe(62.5678)
+        ->and($this->settings->get('divisa_rate_buy'))->toBe(61.1234)
+        ->and($this->settings->get('divisa_rate_sell'))->toBe(62.5678)
         ->and($service->updateIfDue())->toBeFalse();
 
     Http::assertSentCount(1);
+});
+
+it('usa la tasa consultada en modo automatico y admite una tasa manual al desactivarlo', function () {
+    $this->settings->setMany(['divisa_rate_buy' => '61.1234', 'divisa_rate_sell' => '62.5678']);
+    $admin = userWithRole('super_admin');
+    $data = ['site_name' => 'ERA', 'currency_default' => 'USD', 'currency_usd_to_dop' => '99',
+        'divisa_enabled' => '1', 'divisa_interval_hours' => '6', 'divisa_rate_side' => 'buy'];
+
+    $this->actingAs($admin)->put(route('admin.settings.general.update'), $data)->assertSessionHasNoErrors();
+    expect($this->settings->get('currency_usd_to_dop'))->toBe(61.1234);
+
+    $data['divisa_enabled'] = '0';
+    $data['currency_usd_to_dop'] = '60.25';
+    $this->put(route('admin.settings.general.update'), $data)->assertSessionHasNoErrors();
+    expect($this->settings->get('currency_usd_to_dop'))->toBe(60.25);
 });
 
 it('conserva la tasa anterior cuando falla la consulta', function () {
