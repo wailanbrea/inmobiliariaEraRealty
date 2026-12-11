@@ -92,8 +92,8 @@
 {{-- data-header: motion.js lo condensa despues de 120 px y lo restaura bajo
      80 px (80 -> 64 px de alto, fondo translucido con desenfoque). --}}
 <header data-header class="sticky top-0 z-50 w-full bg-surface-container-lowest shadow-sm">
-    <div class="mx-auto flex h-20 w-full max-w-container-max items-center justify-between gap-sm
-                px-margin-mobile md:px-gutter 2xl:gap-md">
+    <div class="mx-auto flex h-20 w-full max-w-[1480px] items-center justify-between gap-sm
+                px-margin-mobile md:px-gutter">
 
         <a href="{{ lroute('home') }}" class="group flex shrink-0 items-center gap-xs">
             @if (setting('site_logo'))
@@ -107,7 +107,7 @@
             @endif
         </a>
 
-        <nav class="hidden items-center gap-xs whitespace-nowrap xl:flex 2xl:gap-3" aria-label="{{ __('common.nav.menu') }}">
+        <nav class="hidden items-center gap-xs whitespace-nowrap min-[1440px]:flex" aria-label="{{ __('common.nav.menu') }}">
             @foreach ($nav as [$route, $label])
                 @php $active = request()->routeIs(Locale::current().'.'.$route); @endphp
                 <a href="{{ lroute($route) }}"
@@ -133,13 +133,14 @@
             </a>
 
             @if ($usdRate > 0)
-                <div class="hidden xl:block">
+                <div class="hidden gap-xs xl:flex">
                     <x-dollar-rate :rate="$usdRate" />
+                    <div class="flex" aria-hidden="true"><x-dollar-rate :rate="$usdRate" navy /></div>
                 </div>
             @endif
 
             <button @click="menuOpen = true" aria-label="{{ __('common.nav.open_menu') }}"
-                    class="p-1 text-on-surface transition-colors hover:text-secondary xl:hidden">
+                    class="p-1 text-on-surface transition-colors hover:text-secondary min-[1440px]:hidden">
                 <span class="material-symbols-outlined text-[28px]">menu</span>
             </button>
         </div>
@@ -147,7 +148,7 @@
 </header>
 
 {{-- Menu movil --}}
-<div x-show="menuOpen" x-cloak class="fixed inset-0 z-[60] xl:hidden"
+<div x-show="menuOpen" x-cloak class="fixed inset-0 z-[60] min-[1440px]:hidden"
      @keydown.escape.window="menuOpen = false" role="dialog" aria-modal="true">
 
     <div x-show="menuOpen" x-transition.opacity @click="menuOpen = false"
@@ -181,8 +182,9 @@
                 {{ __('common.nav.publish') }}
             </a>
             @if ($usdRate > 0)
-                <div class="mx-xs mt-xs self-start">
+                <div class="mx-xs mt-xs flex flex-wrap gap-xs xl:hidden">
                     <x-dollar-rate :rate="$usdRate" />
+                    <div class="flex" aria-hidden="true"><x-dollar-rate :rate="$usdRate" navy /></div>
                 </div>
             @endif
         </nav>
