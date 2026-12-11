@@ -92,10 +92,10 @@
 {{-- data-header: motion.js lo condensa despues de 120 px y lo restaura bajo
      80 px (80 -> 64 px de alto, fondo translucido con desenfoque). --}}
 <header data-header class="sticky top-0 z-50 w-full bg-surface-container-lowest shadow-sm">
-    <div class="mx-auto flex h-20 w-full max-w-container-max items-center justify-between
+    <div class="mx-auto flex h-20 w-full max-w-container-max items-center justify-between gap-md
                 px-margin-mobile md:px-gutter">
 
-        <a href="{{ lroute('home') }}" class="group flex items-center gap-xs">
+        <a href="{{ lroute('home') }}" class="group flex shrink-0 items-center gap-xs">
             @if (setting('site_logo'))
                 <img src="{{ Storage::url(setting('site_logo')) }}"
                      alt="{{ setting('site_name') }}" class="h-10 w-auto">
@@ -107,14 +107,14 @@
             @endif
         </a>
 
-        <nav class="hidden items-center gap-md lg:flex" aria-label="{{ __('common.nav.menu') }}">
+        <nav class="hidden items-center gap-3 whitespace-nowrap xl:flex" aria-label="{{ __('common.nav.menu') }}">
             @foreach ($nav as [$route, $label])
                 @php $active = request()->routeIs(Locale::current().'.'.$route); @endphp
                 <a href="{{ lroute($route) }}"
                    @class([
-                       'text-label-md transition-colors',
-                       'border-b-2 border-secondary pb-1 font-bold text-secondary' => $active,
-                       'rounded px-xs py-1 text-on-surface-variant hover:bg-surface-container-low hover:text-secondary' => ! $active,
+                        'border-b-2 px-xs py-1 text-label-md transition-colors',
+                        'border-secondary font-bold text-secondary' => $active,
+                        'rounded border-transparent text-on-surface-variant hover:bg-surface-container-low hover:text-secondary' => ! $active,
                    ])
                    @if ($active) aria-current="page" @endif>
                     {{ __($label) }}
@@ -122,11 +122,11 @@
             @endforeach
         </nav>
 
-        <div class="flex items-center gap-xs">
+        <div class="flex shrink-0 items-center gap-sm">
             <x-language-switcher class="hidden sm:flex" />
 
             <a href="{{ lroute('publish.index') }}"
-               class="hidden items-center gap-base rounded-lg border border-primary px-sm py-xs
+               class="hidden items-center gap-xs whitespace-nowrap rounded-lg border border-primary px-3 py-xs
                       text-label-md text-primary transition-colors hover:bg-surface-container-low xl:flex">
                 <span class="material-symbols-outlined text-[18px]">add_home</span>
                 {{ __('common.nav.publish') }}
@@ -140,7 +140,7 @@
             @endif
 
             <button @click="menuOpen = true" aria-label="{{ __('common.nav.open_menu') }}"
-                    class="p-1 text-on-surface transition-colors hover:text-secondary lg:hidden">
+                    class="p-1 text-on-surface transition-colors hover:text-secondary xl:hidden">
                 <span class="material-symbols-outlined text-[28px]">menu</span>
             </button>
         </div>
@@ -148,7 +148,7 @@
 </header>
 
 {{-- Menu movil --}}
-<div x-show="menuOpen" x-cloak class="fixed inset-0 z-[60] lg:hidden"
+<div x-show="menuOpen" x-cloak class="fixed inset-0 z-[60] xl:hidden"
      @keydown.escape.window="menuOpen = false" role="dialog" aria-modal="true">
 
     <div x-show="menuOpen" x-transition.opacity @click="menuOpen = false"
