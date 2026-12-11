@@ -1,4 +1,4 @@
-@props(['rate', 'navy' => false])
+@props(['rate', 'label', 'navy' => false])
 
 <div @class([
     'inline-flex items-stretch overflow-hidden rounded-lg border-2',
@@ -15,7 +15,13 @@
         ])>$</span>
     </span>
     <div class="flex flex-col gap-0.5 whitespace-nowrap px-2.5 py-1">
-        <span class="text-xs/4 font-semibold">{{ __('common.nav.dollar_rate') }}</span>
-        <span class="text-[17px]/5 font-bold tabular-nums"><span class="sr-only">US$1 = </span>RD$ {{ number_format($rate, 2, '.', ',') }}</span>
+        <span class="text-xs/4 font-semibold">{{ $label }}</span>
+        <span class="text-[17px]/5 font-bold tabular-nums">
+            @if ($rate > 0)
+                <span class="sr-only">US$1 = </span>RD$ {{ number_format($rate, 2, '.', ',') }}
+            @else
+                —
+            @endif
+        </span>
     </div>
 </div>

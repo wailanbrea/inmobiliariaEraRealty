@@ -56,6 +56,23 @@ it('conserva la tasa anterior cuando falla la consulta', function () {
         ->and($this->settings->get('divisa_last_error'))->not->toBeNull();
 });
 
+it('muestra venta y compra por separado en el encabezado público', function () {
+    $this->settings->setMany([
+        'divisa_rate_sell' => '62.5678',
+        'divisa_rate_buy' => '61.1234',
+        'currency_usd_to_dop' => '60.25',
+    ]);
+
+    $this->get('/informate')
+        ->assertOk()
+        ->assertSeeInOrder(['Venta USD', 'RD$ 62.57', 'Compra USD', 'RD$ 61.12'])
+        ->assertDontSee('RD$ 60.25');
+
+    $this->get('/en/insights')
+        ->assertOk()
+        ->assertSeeInOrder(['USD sell', 'RD$ 62.57', 'USD buy', 'RD$ 61.12']);
+});
+
 it('guarda la clave cifrada y no la expone en el formulario', function () {
     $record = \App\Modules\Settings\Models\Setting::where('key', 'divisa_api_key')->sole();
     expect($record->is_encrypted)->toBeTrue()

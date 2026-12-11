@@ -86,7 +86,8 @@
         ['news.index',       'common.nav.news'],
         ['contact.index',    'common.nav.contact'],
     ];
-    $usdRate = (float) setting('currency_usd_to_dop', 0);
+    $usdSellRate = (float) setting('divisa_rate_sell');
+    $usdBuyRate = (float) setting('divisa_rate_buy');
 @endphp
 
 {{-- data-header: motion.js lo condensa despues de 120 px y lo restaura bajo
@@ -132,12 +133,10 @@
                 {{ __('common.nav.publish') }}
             </a>
 
-            @if ($usdRate > 0)
-                <div class="hidden gap-xs xl:flex">
-                    <x-dollar-rate :rate="$usdRate" />
-                    <div class="flex" aria-hidden="true"><x-dollar-rate :rate="$usdRate" navy /></div>
-                </div>
-            @endif
+            <div class="hidden gap-xs xl:flex">
+                <x-dollar-rate :rate="$usdSellRate" :label="__('common.nav.dollar_sell')" />
+                <x-dollar-rate :rate="$usdBuyRate" :label="__('common.nav.dollar_buy')" navy />
+            </div>
 
             <button @click="menuOpen = true" aria-label="{{ __('common.nav.open_menu') }}"
                     class="p-1 text-on-surface transition-colors hover:text-secondary min-[1440px]:hidden">
@@ -181,12 +180,10 @@
                class="rounded-lg px-xs py-sm text-body-lg text-secondary transition-colors hover:bg-surface-container-low">
                 {{ __('common.nav.publish') }}
             </a>
-            @if ($usdRate > 0)
-                <div class="mx-xs mt-xs flex flex-wrap gap-xs xl:hidden">
-                    <x-dollar-rate :rate="$usdRate" />
-                    <div class="flex" aria-hidden="true"><x-dollar-rate :rate="$usdRate" navy /></div>
-                </div>
-            @endif
+            <div class="mx-xs mt-xs flex flex-wrap gap-xs xl:hidden">
+                <x-dollar-rate :rate="$usdSellRate" :label="__('common.nav.dollar_sell')" />
+                <x-dollar-rate :rate="$usdBuyRate" :label="__('common.nav.dollar_buy')" navy />
+            </div>
         </nav>
 
         <x-language-switcher variant="mobile" />
