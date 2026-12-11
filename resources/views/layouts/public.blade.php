@@ -133,9 +133,8 @@
             </a>
 
             @if ($usdRate > 0)
-                <div class="hidden flex-col rounded-lg border border-secondary bg-transparent px-sm py-xs text-secondary xl:flex">
-                    <span class="text-caption">{{ __('common.nav.dollar_rate') }}</span>
-                    <span class="whitespace-nowrap text-label-md font-semibold">US$1 = RD$ {{ number_format($usdRate, 2, '.', ',') }}</span>
+                <div class="hidden xl:block">
+                    <x-dollar-rate :rate="$usdRate" />
                 </div>
             @endif
 
@@ -182,9 +181,8 @@
                 {{ __('common.nav.publish') }}
             </a>
             @if ($usdRate > 0)
-                <div class="mx-xs mt-xs flex flex-col self-start rounded-lg border border-secondary bg-transparent px-sm py-xs text-secondary">
-                    <span class="text-caption">{{ __('common.nav.dollar_rate') }}</span>
-                    <span class="whitespace-nowrap text-label-md font-semibold">US$1 = RD$ {{ number_format($usdRate, 2, '.', ',') }}</span>
+                <div class="mx-xs mt-xs self-start">
+                    <x-dollar-rate :rate="$usdRate" />
                 </div>
             @endif
         </nav>
