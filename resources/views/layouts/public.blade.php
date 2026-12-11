@@ -86,6 +86,7 @@
         ['news.index',       'common.nav.news'],
         ['contact.index',    'common.nav.contact'],
     ];
+    $usdRate = (float) setting('currency_usd_to_dop', 0);
 @endphp
 
 {{-- data-header: motion.js lo condensa despues de 120 px y lo restaura bajo
@@ -131,6 +132,13 @@
                 {{ __('common.nav.publish') }}
             </a>
 
+            @if ($usdRate > 0)
+                <div class="hidden flex-col rounded-lg border border-secondary bg-transparent px-sm py-xs text-secondary xl:flex">
+                    <span class="text-caption">{{ __('common.nav.dollar_rate') }}</span>
+                    <span class="whitespace-nowrap text-label-md font-semibold">US$1 = RD$ {{ number_format($usdRate, 2, '.', ',') }}</span>
+                </div>
+            @endif
+
             <button @click="menuOpen = true" aria-label="{{ __('common.nav.open_menu') }}"
                     class="p-1 text-on-surface transition-colors hover:text-secondary lg:hidden">
                 <span class="material-symbols-outlined text-[28px]">menu</span>
@@ -173,6 +181,12 @@
                class="rounded-lg px-xs py-sm text-body-lg text-secondary transition-colors hover:bg-surface-container-low">
                 {{ __('common.nav.publish') }}
             </a>
+            @if ($usdRate > 0)
+                <div class="mx-xs mt-xs flex flex-col self-start rounded-lg border border-secondary bg-transparent px-sm py-xs text-secondary">
+                    <span class="text-caption">{{ __('common.nav.dollar_rate') }}</span>
+                    <span class="whitespace-nowrap text-label-md font-semibold">US$1 = RD$ {{ number_format($usdRate, 2, '.', ',') }}</span>
+                </div>
+            @endif
         </nav>
 
         <x-language-switcher variant="mobile" />

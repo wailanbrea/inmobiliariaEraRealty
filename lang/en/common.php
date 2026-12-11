@@ -10,6 +10,7 @@ return [
         'news' => 'Insights',
         'contact' => 'Contact',
         'publish' => 'List your property',
+        'dollar_rate' => 'USD exchange rate',
         'compare' => 'Compare',
         'menu' => 'Menu',
         'open_menu' => 'Open menu',

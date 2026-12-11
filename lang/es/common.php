@@ -10,6 +10,7 @@ return [
         'news' => 'Infórmate',
         'contact' => 'Contáctanos',
         'publish' => 'Publica tu propiedad',
+        'dollar_rate' => 'Tasa del dólar',
         'compare' => 'Comparar',
         'menu' => 'Menú',
         'open_menu' => 'Abrir menú',

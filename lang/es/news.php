@@ -6,7 +6,7 @@ return [
     'description' => 'Noticias, guías y análisis del mercado inmobiliario dominicano.',
 
     'featured' => 'Destacada',
-    'read_more' => 'Leer noticia',
+    'read_more' => 'Ver más',
     'search' => 'Buscar noticias',
     'all_categories' => 'Todas las categorías',
 
