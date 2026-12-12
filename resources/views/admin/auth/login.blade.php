@@ -8,11 +8,11 @@
     {{-- Panel izquierdo --}}
     <div class="relative hidden w-1/2 overflow-hidden lg:block bg-primary-container">
         <div aria-hidden="true" class="era-login-glow"
-             style="--login-property-photo: url('{{ asset('storage/content_sections/hero-cap-cana-9618fb43.webp') }}')"></div>
+             style="--login-property-photo: url('{{ Storage::url('content_sections/hero-cap-cana-9618fb43.webp') }}')"></div>
 
         <div class="relative z-10 flex h-full flex-col justify-between p-xl">
             <div class="flex items-center gap-xs">
-                <img src="{{ asset('storage/'.(setting('site_logo_dark') ?: 'brand/era-mv-realty-logo-light-clean.webp')) }}"
+                <img referrerpolicy="no-referrer" src="{{ Storage::url(setting('site_logo_dark') ?: 'brand/era-mv-realty-logo-light-clean.webp') }}"
                      alt="{{ config('app.name') }}" class="era-login-logo">
             </div>
 
@@ -36,7 +36,7 @@
         <div class="mx-auto w-full max-w-sm">
 
             <div class="mb-lg flex items-center gap-xs lg:hidden">
-                <img src="{{ asset('storage/'.(setting('site_logo') ?: 'brand/era-mv-realty-logo-clean.webp')) }}"
+                <img referrerpolicy="no-referrer" src="{{ Storage::url(setting('site_logo') ?: 'brand/era-mv-realty-logo-clean.webp') }}"
                      alt="{{ config('app.name') }}" class="era-login-logo">
             </div>
 

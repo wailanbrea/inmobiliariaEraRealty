@@ -38,7 +38,20 @@ return [
             'report' => false,
         ],
 
-        'public' => [
+        // Mantener el nombre y las rutas relativas de las imágenes existentes.
+        'public' => env('ERA_R2_ENABLED', false) ? [
+            'driver' => 's3',
+            'key' => env('ERA_R2_KEY'),
+            'secret' => env('ERA_R2_SECRET'),
+            'region' => 'auto',
+            'bucket' => env('ERA_R2_BUCKET', 'erarealty-media'),
+            'endpoint' => env('ERA_R2_ENDPOINT'),
+            'url' => env('ERA_R2_URL'),
+            'use_path_style_endpoint' => true,
+            'request_checksum_calculation' => 'when_required',
+            'response_checksum_validation' => 'when_required',
+            'throw' => true,
+        ] : [
             'driver' => 'local',
             'root' => storage_path('app/public'),
             /*

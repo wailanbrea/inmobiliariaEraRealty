@@ -41,6 +41,11 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
+        // Las cargas sin validar nunca deben llegar al bucket público.
+        if (config('filesystems.disks.public.driver') === 's3') {
+            config(['livewire.temporary_file_upload.disk' => 'local']);
+        }
+
         // Los modelos viven en app/Modules/*/Models, no en app/Models, asi que
         // la resolucion automatica de Laravel construye un nombre de factory
         // que no existe. Se mapea por el nombre corto de la clase.
