@@ -1,5 +1,7 @@
 # 09 — Entorno local y despliegue
 
+Para el VPS Windows, dominio oficial, R2 y correo en producción, revisa [16 — Correo empresarial y producción](16_CORREO_Y_PRODUCCION.md) antes de aplicar ejemplos de despliegue.
+
 ---
 
 ## 1. Entorno local verificado (13/08/2026)

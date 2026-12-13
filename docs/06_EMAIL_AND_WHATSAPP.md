@@ -4,6 +4,8 @@
 
 # PARTE A — Correo
 
+Para la configuración real de ERA Realty, consulta [16 — Correo empresarial y producción](16_CORREO_Y_PRODUCCION.md). Los ejemplos siguientes describen las opciones del panel.
+
 ## 1. Configuración SMTP desde el panel
 
 El prompt (§7) pide configurar el correo sin tocar `.env`. Se resuelve con precedencia clara:

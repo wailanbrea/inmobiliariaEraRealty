@@ -274,7 +274,11 @@ y recuperación de contraseña. **Ninguno es imprescindible** — el panel
 funciona sin correo (§6) y las respuestas a clientes salen del buzón o el
 WhatsApp del asesor.
 
-Tres formas de configurarlo, de mejor a peor entregabilidad:
+En producción se usa **Brevo SMTP** para el envío y **Cloudflare Email Routing**
+para recibir en Gmail. Consulta la [guía de correo y producción](docs/16_CORREO_Y_PRODUCCION.md)
+para configurar el alias, renovar las claves y comprobar la entrega.
+
+Otros entornos pueden usar:
 
 1. **API HTTP** (`resend`, `postmark`, `ses`). Ya están en `config/mail.php`;
    solo falta el paquete y una clave. Sin SMTP de por medio.
@@ -341,7 +345,7 @@ animaciones desactivadas, la capa entera no se descarga.
 
 ## 8. Documentación
 
-En [`docs/`](docs/) hay dieciséis documentos con las decisiones y su porqué:
+En [`docs/`](docs/) están las decisiones del proyecto y su porqué:
 
 | | |
 |---|---|
@@ -352,6 +356,7 @@ En [`docs/`](docs/) hay dieciséis documentos con las decisiones y su porqué:
 | [`13_MOTION_AND_EFFECTS`](docs/13_MOTION_AND_EFFECTS.md) | Capa de efectos |
 | [`14_RESPONSIVE`](docs/14_RESPONSIVE.md) | Método de verificación y defectos |
 | [`15_I18N`](docs/15_I18N.md) | Estrategia bilingüe |
+| [`16_CORREO_Y_PRODUCCION`](docs/16_CORREO_Y_PRODUCCION.md) | Brevo, Cloudflare, Gmail, formularios y operación de ERA Realty |
 
 ---
 
