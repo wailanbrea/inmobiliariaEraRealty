@@ -7,7 +7,6 @@ use App\Modules\Pages\Controllers\Public\AboutController;
 use App\Modules\Pages\Controllers\Public\ContactController;
 use App\Modules\Pages\Controllers\Public\HomeController;
 use App\Modules\Pages\Controllers\Public\InvestController;
-use App\Modules\Pages\Controllers\Public\PlaceholderController;
 use App\Modules\Pages\Controllers\Public\PublishPropertyController;
 use App\Modules\Properties\Controllers\Public\PropertyController;
 use App\Modules\Seo\Controllers\Public\RobotsController;
@@ -100,10 +99,10 @@ foreach (Locale::codes() as $locale) {
                 ->middleware('throttle:5,1')
                 ->name('publish.store');
 
-            Route::get($seg('privacy'), [PlaceholderController::class, 'privacy'])
+            Route::view($seg('privacy'), 'public.legal', ['document' => 'privacy'])
                 ->name('privacy');
 
-            Route::get($seg('terms'), [PlaceholderController::class, 'terms'])
+            Route::view($seg('terms'), 'public.legal', ['document' => 'terms'])
                 ->name('terms');
         });
 }
