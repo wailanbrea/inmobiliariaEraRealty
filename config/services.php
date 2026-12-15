@@ -14,6 +14,10 @@ return [
     |
     */
 
+    'search_console' => [
+        'site' => env('GSC_SITE_URL', 'https://erarealtyrd.com/'),
+    ],
+
     'postmark' => [
         'key' => env('POSTMARK_API_KEY'),
     ],

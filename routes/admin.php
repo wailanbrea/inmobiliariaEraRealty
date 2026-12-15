@@ -132,9 +132,18 @@ Route::middleware('auth')->group(function () {
     // --- Usuarios ---
     Route::get('usuarios', [UserController::class, 'index'])->name('users.index');
 
+    Route::prefix('google/search-console')->name('gsc.')->middleware(['role:super_admin', 'throttle:12,1'])
+        ->controller(\App\Modules\Reports\Controllers\Admin\SearchConsoleController::class)
+        ->group(function () {
+            Route::post('connect', 'connect')->name('connect');
+            Route::get('callback', 'callback')->name('callback');
+            Route::post('disconnect', 'disconnect')->name('disconnect');
+        });
+
     // --- Reportes ---
     Route::prefix('reportes')->name('reports.')->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::get('search-console', [ReportController::class, 'searchConsole'])->name('search-console');
         Route::get('exportar', [ReportController::class, 'export'])->name('export');
     });
 

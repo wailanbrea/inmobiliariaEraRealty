@@ -29,6 +29,11 @@ return [
     */
 
     'disks' => [
+        'search-console' => [
+            'driver' => 'local',
+            'root' => storage_path('app/search-console'),
+            'throw' => true,
+        ],
 
         'local' => [
             'driver' => 'local',

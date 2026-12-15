@@ -1,10 +1,10 @@
 @extends('admin.layouts.app')
 
-@section('title', __('admin/reports.title'))
+@section('title', isset($searchConsole) ? 'Google Search Console' : __('admin/reports.title'))
 
 @section('content')
 @php
-    $inventario = app(App\Modules\Reports\Services\ReportService::class)->inventory();
+    $rangeRoute = isset($searchConsole) ? 'admin.reports.search-console' : 'admin.reports.index';
 
     $tarjetas = [
         ['leads',      'contact_page', 'var(--color-chart-leads)'],
@@ -18,10 +18,22 @@
               focus:border-secondary focus:ring-2 focus:ring-secondary';
 @endphp
 
+@isset($searchConsole)
+<a class="mb-md inline-flex text-label-md text-secondary hover:underline"
+   href="{{ route('admin.reports.index', request()->only('desde', 'hasta')) }}">← Volver a reportes</a>
+@else
+@php $inventario = app(App\Modules\Reports\Services\ReportService::class)->inventory(); @endphp
 <p class="mb-md text-body-md text-on-surface-variant">{{ __('admin/reports.subtitle') }}</p>
 
+<a class="mb-md inline-flex items-center gap-xs text-label-md text-secondary hover:underline"
+   href="{{ route('admin.reports.search-console', request()->only('desde', 'hasta')) }}">
+    <span aria-hidden="true" class="material-symbols-outlined">query_stats</span>
+    Google Search Console
+</a>
+@endisset
+
 {{-- ============================ RANGO ============================ --}}
-<form method="GET" action="{{ route('admin.reports.index') }}"
+<form method="GET" action="{{ route($rangeRoute) }}"
       class="mb-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
 
     <div class="grid grid-cols-1 gap-sm sm:grid-cols-2 lg:grid-cols-4">
@@ -44,6 +56,7 @@
                 {{ __('admin/reports.range.apply') }}
             </button>
 
+            @unless(isset($searchConsole))
             <a href="{{ route('admin.reports.export', request()->only('desde', 'hasta')) }}"
                data-touch-target
                class="flex h-11 items-center gap-xs rounded-lg border border-outline-variant px-sm
@@ -51,13 +64,14 @@
                 <span class="material-symbols-outlined text-[18px]">download</span>
                 {{ __('admin/reports.range.export') }}
             </a>
+            @endunless
         </div>
     </div>
 
     <div class="mt-sm flex flex-wrap items-center gap-xs">
         <span class="text-caption text-on-surface-variant">{{ __('admin/reports.range.presets') }}:</span>
         @foreach ([7 => 'last_7', 30 => 'last_30', 90 => 'last_90'] as $dias => $clave)
-            <a href="{{ route('admin.reports.index', ['desde' => now()->subDays($dias - 1)->toDateString(), 'hasta' => now()->toDateString()]) }}"
+            <a href="{{ route($rangeRoute, ['desde' => now()->subDays($dias - 1)->toDateString(), 'hasta' => now()->toDateString()]) }}"
                class="rounded-full border border-outline-variant px-xs py-1 text-caption
                       text-on-surface-variant transition-colors hover:border-secondary hover:text-secondary">
                 {{ __('admin/reports.range.'.$clave) }}
@@ -66,6 +80,9 @@
     </div>
 </form>
 
+@isset($searchConsole)
+    @include('admin.reports.search-console')
+@else
 {{-- ========================== MÉTRICAS ========================== --}}
 <div class="grid grid-cols-1 gap-sm sm:grid-cols-2 xl:grid-cols-4">
     @foreach ($tarjetas as [$clave, $icono, $color])
@@ -242,4 +259,5 @@
         @endforeach
     </dl>
 </div>
+@endisset
 @endsection

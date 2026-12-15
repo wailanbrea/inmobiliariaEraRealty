@@ -5,12 +5,40 @@ namespace App\Modules\Reports\Controllers\Admin;
 use App\Http\Controllers\Controller;
 use App\Modules\Reports\Requests\ReportRangeRequest;
 use App\Modules\Reports\Services\ReportService;
+use App\Modules\Reports\Services\SearchConsoleService;
+use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
 class ReportController extends Controller
 {
     public function __construct(private ReportService $reports) {}
+
+    public function searchConsole(ReportRangeRequest $request, SearchConsoleService $google): View
+    {
+        [$desde, $hasta] = $request->range();
+        $data = null;
+        $error = null;
+
+        $configured = $google->configured();
+        $connected = $google->connected();
+        if (! $configured) {
+            $error = 'Falta configurar las credenciales de Google Search Console.';
+        } elseif (! $connected) {
+            $error = 'Un superadministrador debe conectar la cuenta propietaria de Google.';
+        } else {
+            try {
+                $data = $google->report($desde->toDateString(), $hasta->toDateString());
+            } catch (\Exception $e) {
+                Log::warning('Search Console: consulta fallida', ['type' => $e::class, 'code' => $e->getCode()]);
+                $error = $e->getCode() === 403
+                    ? 'Google denegó el acceso. Revisa los permisos de la propiedad.'
+                    : 'No pudimos consultar Google Search Console. Inténtalo de nuevo más tarde.';
+            }
+        }
+
+        return view('admin.reports.index', compact('desde', 'hasta', 'data', 'error', 'configured', 'connected') + ['searchConsole' => true]);
+    }
 
     public function index(ReportRangeRequest $request): View
     {

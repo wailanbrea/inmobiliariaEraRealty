@@ -1,0 +1,46 @@
+<?php
+
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Facades\Storage;
+
+beforeEach(function () {
+    config(['app.url' => 'https://erarealtyrd.com', 'services.search_console.site' => 'https://erarealtyrd.com/']);
+    Storage::fake('search-console')->put('client.json', json_encode(['web' => [
+        'client_id' => 'test-client', 'client_secret' => 'test-secret',
+        'redirect_uris' => ['https://erarealtyrd.com/admin/google/search-console/callback'],
+    ]]));
+    Http::preventStrayRequests();
+    $this->actingAs(userWithRole('super_admin'));
+});
+
+it('protege la conexión y rechaza un retorno ajeno', function () {
+    $this->post(route('admin.gsc.connect'))->assertRedirect();
+    $this->get(route('admin.gsc.callback', ['state' => 'invalid', 'code' => 'wrong']))->assertForbidden();
+    $this->actingAs(userWithRole('admin'))->post(route('admin.gsc.connect'))->assertForbidden();
+    $this->post(route('admin.gsc.disconnect'))->assertForbidden();
+    Storage::disk('search-console')->assertMissing('refresh.enc');
+});
+
+it('conecta con PKCE, cifra el permiso, consulta y desconecta', function () {
+    $scope = 'https://www.googleapis.com/auth/webmasters.readonly';
+    $response = $this->post(route('admin.gsc.connect'))->assertRedirect();
+    parse_str(parse_url($response->headers->get('Location'), PHP_URL_QUERY), $params);
+    expect($params['scope'])->toBe($scope)->and($params['code_challenge_method'])->toBe('S256');
+    Http::fake([
+        'oauth2.googleapis.com/token' => Http::sequence()
+            ->push(['access_token' => 'first', 'refresh_token' => 'private-refresh', 'scope' => $scope])
+            ->push(['access_token' => 'renewed']),
+        'www.googleapis.com/*/searchAnalytics/query' => Http::response(['rows' => [[
+            'clicks' => 5, 'impressions' => 100, 'ctr' => 0.05, 'position' => 2, 'keys' => ['villa'],
+        ]]]),
+        'www.googleapis.com/*' => Http::response(['permissionLevel' => 'siteOwner']),
+    ]);
+    $url = route('admin.gsc.callback', ['state' => $params['state'], 'code' => 'valid']);
+    $this->get($url)->assertRedirect(route('admin.reports.search-console'));
+    $this->get($url)->assertForbidden();
+    expect(Storage::disk('search-console')->get('refresh.enc'))->not->toContain('private-refresh');
+    $this->get(route('admin.reports.search-console'))->assertOk()->assertSee('5,00 %')->assertSee('villa');
+    Http::assertSent(fn ($req) => $req->hasHeader('Authorization', 'Bearer renewed'));
+    $this->post(route('admin.gsc.disconnect'))->assertRedirect();
+    Storage::disk('search-console')->assertMissing('refresh.enc');
+});
