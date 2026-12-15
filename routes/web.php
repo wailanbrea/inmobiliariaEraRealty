@@ -54,6 +54,9 @@ foreach (Locale::codes() as $locale) {
             Route::get($seg('properties'), [PropertyController::class, 'index'])
                 ->name('properties.index');
 
+            Route::get($seg('properties').'/search/suggestions', [PropertyController::class, 'suggestions'])
+                ->middleware('throttle:90,1')->name('properties.suggestions');
+
             Route::post($seg('properties').'/{slug}', [LeadController::class, 'property'])
                 ->middleware('throttle:5,1')
                 ->name('properties.inquiry');

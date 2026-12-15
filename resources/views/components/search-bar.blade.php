@@ -93,6 +93,9 @@
       {{ $attributes->merge(['class' => ($glass ? 'glass-panel ' : 'bg-surface-container-lowest ')
           . 'w-full rounded-xl p-sm ambient-shadow md:p-md']) }}>
 
+    <div class="mb-sm">
+        <x-property-search id="s-q" :value="request()->string('q')->toString()" hero />
+    </div>
     <div class="grid gap-sm md:grid-cols-3">
         @foreach ($filters as $filter)
             <div class="min-w-0 {{ $filter['wrapperClass'] ?? '' }}"

@@ -8,7 +8,6 @@ use App\Modules\Locations\Models\City;
 use App\Modules\Locations\Models\Province;
 use App\Modules\Locations\Models\Sector;
 use App\Modules\Properties\Models\Property;
-use App\Support\Locale;
 use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
@@ -42,6 +41,12 @@ class PropertySearchService
      */
     public function query(array $filters): Builder
     {
+        $text = trim((string) ($filters['q'] ?? ''));
+        [$parsed, $terms] = PropertySearchText::parse($text);
+        if (isset($parsed['moneda']) && empty($filters['precio_min']) && empty($filters['precio_max'])) {
+            $filters['moneda'] = $parsed['moneda'];
+        }
+        $filters += $parsed;
         $get = fn (string $key, mixed $default = null) => $filters[$key] ?? $default;
 
         return Property::query()
@@ -49,26 +54,31 @@ class PropertySearchService
             ->forListing()
 
             // --- Texto libre ---
-            ->when($get('q'), function (Builder $q, string $termino) {
-                $termino = trim($termino);
-
-                $q->where(function (Builder $sub) use ($termino) {
-                    $sub->where('reference_code', 'like', "%{$termino}%")
-                        ->orWhere('address', 'like', "%{$termino}%")
-                        ->orWhereHas('translations', function (Builder $t) use ($termino) {
-                            $t->where('locale', Locale::current())
-                                ->where(function (Builder $x) use ($termino) {
-                                    $x->where('title', 'like', "%{$termino}%")
-                                        ->orWhere('short_description', 'like', "%{$termino}%");
-                                });
-                        })
-                        ->orWhereHas('province', fn (Builder $province) => $province
-                            ->where('name', 'like', "%{$termino}%"))
-                        ->orWhereHas('city', fn (Builder $city) => $city
-                            ->where('name', 'like', "%{$termino}%"))
-                        ->orWhereHas('sector', fn (Builder $sector) => $sector
-                            ->where('name', 'like', "%{$termino}%"));
-                });
+            ->when($text !== '', function (Builder $q) use ($terms, $parsed, $text, $get) {
+                if ((! $terms && ! $parsed) || count($terms) > 10) {
+                    return $q->whereRaw('1 = 0');
+                }
+                foreach ($terms as $term) {
+                    $like = '%'.str_replace('_', '\\_', $term).'%';
+                    $q->where(function (Builder $sub) use ($like, $term) {
+                        $sub->where('reference_code', 'like', $like)
+                            ->orWhere('address', 'like', $like)
+                            ->orWhereHas('translations', fn ($t) => $t->where(fn ($x) => $x
+                                ->where('title', 'like', $like)->orWhere('short_description', 'like', $like)
+                                ->orWhere('description', 'like', $like)))
+                            ->orWhereHas('type', fn ($t) => in_array($term, ['solar', 'terreno'], true)
+                                ? $t->whereIn('slug', ['solar', 'terreno']) : $t->where('slug', 'like', $like))
+                            ->orWhereHas('amenities', fn ($a) => $a->where('slug', 'like', $like));
+                        foreach (['province', 'city', 'sector'] as $relation) {
+                            $sub->orWhereHas($relation, fn ($location) => $location->where('name', 'like', $like));
+                        }
+                    });
+                }
+                if ($terms && $get('orden', 'recent') === 'recent') {
+                    $q->orderByRaw('CASE WHEN reference_code = ? THEN 0 ELSE 1 END', [$text])
+                        ->withExists(['translations as title_match' => fn ($t) => $t->where('title', 'like', '%'.reset($terms).'%')])
+                        ->orderByDesc('title_match');
+                }
             })
 
             // --- Clasificacion ---
@@ -156,7 +166,7 @@ class PropertySearchService
             ->when($get('habitaciones'), fn (Builder $q, $v) => $q->where('bedrooms', '>=', (int) $v))
             ->when($get('banos'), fn (Builder $q, $v) => $q->where('bathrooms', '>=', (float) $v))
             ->when($get('parqueos'), fn (Builder $q, $v) => $q->where('parking_spaces', '>=', (int) $v))
-            ->when($get('area_min'), fn (Builder $q, $v) => $q->where('construction_area', '>=', (float) $v))
+            ->when($get('area_min'), fn (Builder $q, $v) => $q->whereRaw('COALESCE(construction_area, land_area) >= ?', [(float) $v]))
             ->when($get('area_max'), fn (Builder $q, $v) => $q->where('construction_area', '<=', (float) $v))
 
             // --- Amenidades: deben cumplirse TODAS las marcadas ---
@@ -241,7 +251,10 @@ class PropertySearchService
             'estado', 'orden', 'sector',
         ];
 
-        return collect($request->only($claves))
+        $input = $request->only($claves);
+        $input['q'] = is_string($input['q'] ?? null) ? mb_substr(trim($input['q']), 0, 160) : '';
+
+        return collect($input)
             ->reject(fn ($valor) => $valor === null || $valor === '' || $valor === [])
             ->all();
     }

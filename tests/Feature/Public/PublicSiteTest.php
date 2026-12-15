@@ -130,6 +130,35 @@ it('busca por titulo codigo y ubicacion', function () {
         ->assertSee('Propiedad de montaña', escape: false);
 });
 
+it('combina texto libre, amenidad, habitaciones y presupuesto en sugerencias y catálogo', function () {
+    $this->seed(AmenitySeeder::class);
+    $piscina = Amenity::where('slug', 'piscina')->firstOrFail();
+    $datos = [
+        'property_type_id' => PropertyType::where('slug', 'apartamento')->firstOrFail()->id,
+        'operation_type' => OperationType::Rent, 'bedrooms' => 3, 'price' => 1450,
+    ];
+    $apto = propiedadPublicada($datos, 'Torre Piantini');
+    $apto->amenities()->attach($piscina);
+    propiedadPublicada($datos, 'Piantini sin amenidades');
+    propiedadPublicada(['price' => 1800] + $datos, 'Piantini exclusiva')->amenities()->attach($piscina);
+    propiedadPublicada(['bedrooms' => 1] + $datos, 'Piantini estudio')->amenities()->attach($piscina);
+    $query = http_build_query(['q' => 'Apto en alquiler en Piantini con piscina 3 hab hasta US$1,500']);
+    $this->getJson('/propiedades/search/suggestions?'.$query)->assertOk()->assertJsonCount(1)
+        ->assertJsonPath('0.title', 'Torre Piantini')->assertJsonMissingPath('0.address');
+    $this->get('/propiedades?'.$query)->assertOk()->assertSee('Torre Piantini')->assertDontSee('Piantini exclusiva');
+    $this->getJson('/en/properties/search/suggestions?q=apartment+in+piantini+with+pool&operacion=sale')
+        ->assertOk()->assertExactJson([]);
+});
+
+it('sugiere únicamente propiedades públicas y valida el texto de búsqueda', function () {
+    $visible = propiedadPublicada([], 'Costamar visible');
+    Property::factory()->draft()->spanishOnly('Costamar privada')->create();
+    $this->getJson('/propiedades/search/suggestions?q=costa')->assertJsonCount(1)
+        ->assertJsonPath('0.url', route('es.properties.show', $visible->slug));
+    $this->getJson('/propiedades/search/suggestions?q='.$visible->reference_code)->assertJsonCount(1);
+    $this->getJson('/propiedades/search/suggestions?q[]=costa')->assertUnprocessable();
+});
+
 it('no muestra borradores en el listado', function () {
     $borrador = Property::factory()->draft()->create(['property_type_id' => $this->tipo->id]);
     $this->service->syncTranslations($borrador, ['es' => ['title' => 'Borrador secreto']]);

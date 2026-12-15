@@ -8,10 +8,12 @@
 
 import Alpine from 'alpinejs'
 import gallery from './gallery'
+import propertySearch from './property-search'
 import { initWhatsappTracking } from './whatsapp-tracking'
 import { initPropertyFilters } from './property-filters'
 
 Alpine.data('gallery', gallery)
+Alpine.data('propertySearch', propertySearch)
 
 window.Alpine = Alpine
 Alpine.start()

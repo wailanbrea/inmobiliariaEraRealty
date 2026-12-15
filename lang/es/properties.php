@@ -13,9 +13,12 @@ return [
 
     'filters' => [
         'title' => 'Filtros',
-        'search' => 'Buscar',
-        'search_placeholder' => 'Título, código, provincia, zona o lugar',
-        'search_help' => 'Puedes buscar por título, código, provincia, zona o lugar.',
+        'search' => 'Búsqueda libre',
+        'search_placeholder' => 'Ej. Apartamento en Piantini con piscina',
+        'search_help' => 'Busca por código, ubicación, tipo, habitaciones, amenidades o presupuesto.',
+        'suggestions' => 'Propiedades sugeridas',
+        'see_all' => 'Ver todos los resultados',
+        'no_suggestions' => 'Sin coincidencias. Prueba con menos filtros.',
         'province' => 'Provincia',
         'sector' => 'Sector',
         'zona' => 'Lugar',

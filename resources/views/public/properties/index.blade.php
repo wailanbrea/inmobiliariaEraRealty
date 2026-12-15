@@ -55,19 +55,7 @@
                 <div class="grid w-full items-end gap-sm md:grid-cols-3 lg:grid-cols-6 xl:grid-cols-6">
                     {{-- Búsqueda --}}
                     <div class="md:col-span-2 lg:col-span-1 xl:col-span-1">
-                    <label for="f-q" class="mb-base block text-caption font-medium text-on-surface-variant">
-                        {{ __('properties.filters.search') }}
-                    </label>
-                    <div class="relative">
-                        <span class="material-symbols-outlined absolute left-xs top-1/2 -translate-y-1/2
-                                     text-[20px] text-on-surface-variant">search</span>
-                        <input id="f-q" type="search" name="q" value="{{ $filters['q'] ?? '' }}"
-                               placeholder="{{ __('properties.filters.search_placeholder') }}"
-                               title="{{ __('properties.filters.search_help') }}"
-                               class="w-full rounded-lg border border-outline-variant bg-surface-container-low
-                                      py-xs pl-lg pr-sm text-body-md text-on-surface
-                                      focus:border-secondary focus:ring-1 focus:ring-secondary">
-                 </div>
+                    <x-property-search id="f-q" :value="$filters['q'] ?? ''" />
 
                  </div>
 

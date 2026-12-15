@@ -13,9 +13,12 @@ return [
 
     'filters' => [
         'title' => 'Filters',
-        'search' => 'Search',
-        'search_placeholder' => 'Title, reference, province, zone or place',
-        'search_help' => 'You can search by title, reference, province, zone or place.',
+        'search' => 'Free search',
+        'search_placeholder' => 'E.g. Apartment in Piantini with a pool',
+        'search_help' => 'Search by reference, location, type, bedrooms, amenities or budget.',
+        'suggestions' => 'Suggested properties',
+        'see_all' => 'See all results',
+        'no_suggestions' => 'No matches. Try fewer filters.',
         'province' => 'Province',
         'sector' => 'Sector',
         'zona' => 'Place',

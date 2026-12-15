@@ -10,6 +10,7 @@ use App\Modules\Properties\Models\Property;
 use App\Modules\Properties\Services\PropertySearchService;
 use App\Modules\PropertyTypes\Models\PropertyType;
 use App\Modules\Reports\Services\ViewTracker;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -21,6 +22,32 @@ class PropertyController extends Controller
         private PropertySearchService $search,
         private ViewTracker $views,
     ) {}
+
+    public function suggestions(Request $request): JsonResponse
+    {
+        $request->validate([
+            'q' => 'required|string|min:2|max:160',
+            'operacion' => 'nullable|string|max:40',
+            'tipo' => 'nullable|string|max:100',
+            'provincia' => 'nullable|string|max:100',
+            'ciudad' => 'nullable|string|max:100',
+            'sector' => 'nullable|string|max:100',
+            'moneda' => 'nullable|string|max:3',
+            'amenidades' => 'nullable|array|max:30',
+            'amenidades.*' => 'string|max:100',
+        ]);
+        $filters = $this->search->filtersFromRequest($request);
+        $results = $this->search->query(array_filter($filters, fn ($v, $k) => is_string($v) || $k === 'amenidades', ARRAY_FILTER_USE_BOTH))
+            ->limit(4)->get()->filter(fn ($property) => filled($property->slug));
+
+        return response()->json($results->map(fn ($property) => [
+            'title' => $property->title,
+            'location' => $property->locationLabel(),
+            'price' => $property->formattedPrice(),
+            'image' => $property->mainImage?->thumbnailUrl(),
+            'url' => lroute('properties.show', ['slug' => $property->slug]),
+        ])->values())->header('X-Robots-Tag', 'noindex');
+    }
 
     public function index(Request $request): View
     {

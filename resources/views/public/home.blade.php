@@ -24,7 +24,7 @@
      por debajo de la foto. --}}
 <section data-parallax-scene
          class="relative flex min-h-[600px] h-auto w-full flex-col items-center justify-center
-                 overflow-hidden px-margin-mobile py-xl md:h-[85vh] md:px-gutter md:py-0">
+                 px-margin-mobile py-xl md:min-h-[85vh] md:px-gutter md:py-lg">
 
     {{-- Las cinco capas del fondo, de atrás hacia delante. El detalle de cada
          una está en resources/css/motion.css, sección «Hero cinematográfico». --}}
