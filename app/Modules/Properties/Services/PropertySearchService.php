@@ -12,6 +12,7 @@ use Illuminate\Contracts\Pagination\LengthAwarePaginator;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\Request;
 use Illuminate\Support\Collection;
+use Illuminate\Support\Str;
 
 /**
  * Buscador publico de propiedades.
@@ -34,6 +35,54 @@ class PropertySearchService
         return $this->query($filters)
             ->paginate($perPage)
             ->withQueryString();
+    }
+
+    /** Solo se usa cuando el sector solicitado no tiene coincidencias exactas. */
+    public function alternatives(array $filters): ?array
+    {
+        $text = strtolower(Str::ascii($filters['q'] ?? ''));
+        $selected = $filters['sector'] ?? null;
+        if (! $selected && strlen($text) < 3) {
+            return null;
+        }
+
+        $sectors = Sector::active()->with('city.province')
+            ->when($selected, fn ($q) => $q->where(is_numeric($selected) ? 'id' : 'slug', $selected))
+            ->get()->filter(fn ($sector) => $sector->city
+                && (empty($filters['ciudad']) || $sector->city->slug === $filters['ciudad'])
+                && (empty($filters['provincia']) || $sector->city->province?->slug === $filters['provincia']))
+            ->sortByDesc(fn ($sector) => mb_strlen($sector->name));
+
+        foreach ($sectors as $sector) {
+            $name = strtolower(Str::ascii($sector->name));
+            $pattern = '/\b'.str_replace(' ', '\s+', preg_quote($name, '/')).'\b/';
+            if (! $selected && ! preg_match($pattern, $text)) {
+                continue;
+            }
+            // Los nombres repetidos entre municipios requieren una ubicación explícita.
+            if (! $selected && $sectors->where('name', $sector->name)->pluck('city_id')->unique()->count() > 1) {
+                return null;
+            }
+
+            unset($filters['sector']);
+            $filters['q'] = trim(preg_replace($pattern, ' ', $text));
+            if (in_array($filters['q'], ['en', 'in'], true)) {
+                $filters['q'] = '';
+            }
+            $cityId = $sector->city_id;
+            $query = $this->query($filters)
+                ->where('status', PropertyStatus::Available->value)
+                ->where(fn ($q) => $q->where('city_id', $cityId)
+                    ->orWhereHas('sector', fn ($s) => $s->where('city_id', $cityId)))
+                ->where(fn ($q) => $q->whereNull('sector_id')->orWhere('sector_id', '!=', $sector->id));
+
+            return [
+                'query' => $query,
+                'notice' => __('properties.index.alternatives', ['sector' => $sector->name, 'city' => $sector->city->name]),
+            ];
+        }
+
+        return null;
     }
 
     /**
@@ -70,7 +119,8 @@ class PropertySearchService
                                 ? $t->whereIn('slug', ['solar', 'terreno']) : $t->where('slug', 'like', $like))
                             ->orWhereHas('amenities', fn ($a) => $a->where('slug', 'like', $like));
                         foreach (['province', 'city', 'sector'] as $relation) {
-                            $sub->orWhereHas($relation, fn ($location) => $location->where('name', 'like', $like));
+                            $sub->orWhereHas($relation, fn ($location) => $location->where(fn ($field) => $field
+                                ->where('name', 'like', $like)->orWhere('slug', 'like', $like)));
                         }
                     });
                 }

@@ -1,5 +1,10 @@
 {{-- ===================== RESULTADOS ===================== --}}
 <div id="property-results" class="min-w-0">
+    @if (!empty($alternativeNotice))
+        <p role="status" class="mb-md rounded-lg bg-surface-container p-sm text-body-md font-semibold text-on-surface">
+            {{ $alternativeNotice }}
+        </p>
+    @endif
 
     <div class="mb-md flex flex-col gap-sm sm:flex-row sm:items-center sm:justify-between">
         <p class="text-body-md text-on-surface-variant">

@@ -37,10 +37,15 @@ class PropertyController extends Controller
             'amenidades.*' => 'string|max:100',
         ]);
         $filters = $this->search->filtersFromRequest($request);
-        $results = $this->search->query(array_filter($filters, fn ($v, $k) => is_string($v) || $k === 'amenidades', ARRAY_FILTER_USE_BOTH))
-            ->limit(4)->get()->filter(fn ($property) => filled($property->slug));
+        $filters = array_filter($filters, fn ($v, $k) => is_string($v) || $k === 'amenidades', ARRAY_FILTER_USE_BOTH);
+        $results = $this->search->query($filters)->limit(4)->get();
+        $alternative = null;
+        if ($results->isEmpty() && ($alternative = $this->search->alternatives($filters))) {
+            $results = $alternative['query']->limit(4)->get();
+        }
 
-        return response()->json($results->map(fn ($property) => [
+        return response()->json($results->filter(fn ($property) => filled($property->slug))->map(fn ($property) => [
+            'notice' => $alternative['notice'] ?? null,
             'title' => $property->title,
             'location' => $property->locationLabel(),
             'price' => $property->formattedPrice(),
@@ -52,9 +57,18 @@ class PropertyController extends Controller
     public function index(Request $request): View
     {
         $filtros = $this->search->filtersFromRequest($request);
+        $properties = $this->search->search($filtros);
+        $notice = null;
+        if ($properties->total() === 0 && ($alternative = $this->search->alternatives($filtros))) {
+            $properties = $alternative['query']->paginate(PropertySearchService::PER_PAGE)->withQueryString();
+            if ($properties->total()) {
+                $notice = $alternative['notice'];
+            }
+        }
 
         $data = [
-            'properties' => $this->search->search($filtros),
+            'properties' => $properties,
+            'alternativeNotice' => $notice,
             'filters' => $filtros,
             'hasFilters' => $this->search->hasActiveFilters($filtros),
             'activeFilterCount' => $this->search->activeFilterCount($filtros),

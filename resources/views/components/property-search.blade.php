@@ -17,6 +17,8 @@
                        'h-14 bg-surface-container-lowest text-body-lg' => $hero, 'bg-surface-container-low py-xs text-body-md' => !$hero])>
         <div x-show="open" x-cloak @mousedown.prevent
              class="absolute left-0 top-full z-50 mt-xs w-full min-w-[min(21rem,75vw)] overflow-hidden rounded-xl border border-outline-variant bg-surface-container-lowest text-left text-on-surface shadow-xl">
+            <p role="status" x-show="items[0]?.notice" x-text="items[0]?.notice"
+               class="bg-surface-container px-sm py-xs text-label-md font-semibold"></p>
             <ul id="{{ $id }}-options" role="listbox" aria-label="{{ __('properties.filters.suggestions') }}"
                 class="max-h-[35vh] overflow-y-auto" data-lenis-prevent>
                 <template x-for="(item, i) in items" :key="item.url">

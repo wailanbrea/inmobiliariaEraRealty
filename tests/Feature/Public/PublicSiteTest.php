@@ -150,6 +150,30 @@ it('combina texto libre, amenidad, habitaciones y presupuesto en sugerencias y c
         ->assertOk()->assertExactJson([]);
 });
 
+it('distingue las alternativas de otros sectores y mantiene el presupuesto y la ciudad', function () {
+    $this->seed(LocationSeeder::class);
+    $piantini = Sector::where('slug', 'piantini')->firstOrFail();
+    $millon = Sector::create(['city_id' => $piantini->city_id, 'name' => 'El Millón', 'slug' => 'el-millon', 'is_active' => true]);
+    $datos = [
+        'property_type_id' => PropertyType::where('slug', 'apartamento')->firstOrFail()->id,
+        'city_id' => $piantini->city_id, 'sector_id' => Sector::where('slug', 'naco')->firstOrFail()->id,
+        'price' => 145000,
+    ];
+    propiedadPublicada($datos, 'Torre en Naco');
+    propiedadPublicada(['price' => 210000] + $datos, 'Otra torre');
+    propiedadPublicada(['city_id' => null, 'sector_id' => null] + $datos, 'Otra ciudad');
+    foreach (['el millon', 'El Millón', 'Piantini'] as $zona) {
+        $query = http_build_query(['q' => "apartamento en $zona hasta 150 mil dólares"]);
+        $this->getJson('/propiedades/search/suggestions?'.$query)->assertOk()->assertJsonCount(1)
+            ->assertJsonPath('0.title', 'Torre en Naco')
+            ->assertJsonPath('0.notice', fn ($notice) => str_contains($notice, 'Alternativas disponibles'));
+        $this->get('/propiedades?'.$query)->assertOk()->assertSee('Alternativas disponibles')->assertSee('Torre en Naco');
+    }
+    propiedadPublicada(['sector_id' => $millon->id] + $datos, 'Torre exacta');
+    $this->getJson('/propiedades/search/suggestions?q=apartamento+en+el+millon')->assertJsonCount(1)
+        ->assertJsonPath('0.title', 'Torre exacta')->assertJsonPath('0.notice', null);
+});
+
 it('sugiere únicamente propiedades públicas y valida el texto de búsqueda', function () {
     $visible = propiedadPublicada([], 'Costamar visible');
     Property::factory()->draft()->spanishOnly('Costamar privada')->create();
