@@ -14,6 +14,7 @@ return [
                 'Usamos esta información para responder, coordinar visitas, buscar opciones según tus preferencias o evaluar tu solicitud de publicación. Evita enviar claves, datos bancarios o documentos de identidad por los formularios.',
             ],
             'Navegación y seguridad' => [
+                'Cuando está habilitado, Google Analytics 4 utiliza cookies para medir visitas, páginas vistas, consultas enviadas y clics en WhatsApp. Google procesa datos de navegación, dispositivo y ubicación aproximada. Puedes impedir la carga de esta medición mediante GPC o Do Not Track.',
                 'Usamos cookies de sesión y seguridad para mantener la navegación y proteger los formularios. Puedes bloquearlas desde tu navegador, aunque algunas funciones podrían dejar de funcionar.',
                 'Para estimar visitantes usamos una cookie propia durante 90 días. Contamos navegadores con páginas visibles y agrupamos visitas por página, hora, país aproximado, dispositivo y procedencia. El contador no almacena IP ni recorridos individuales. La lista temporal de actividad se depura al recibir nuevas señales tras 30 minutos de inactividad. Puedes desactivar esta medición con las señales de privacidad GPC o Do Not Track.',
                 'Contabilizamos visitas a propiedades y clics en WhatsApp. Al enviar un formulario podemos registrar la dirección IP, el navegador y la página de procedencia para detectar abuso, evitar mensajes no deseados y entender cómo llegan las consultas.',

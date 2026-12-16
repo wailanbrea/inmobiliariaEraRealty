@@ -9,6 +9,38 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="csrf-token" content="{{ csrf_token() }}">
+    @guest
+        @php $measurement = app(App\Modules\Reports\Services\GoogleAnalytics::class)->tag(); @endphp
+        @if ($measurement)
+            <script>
+                (() => {
+                    if (navigator.webdriver || navigator.globalPrivacyControl || navigator.doNotTrack === '1') return;
+                    const id = @json($measurement);
+                    window.dataLayer = window.dataLayer || [];
+                    function gtag() { window.dataLayer.push(arguments); }
+                    gtag('js', new Date());
+                    gtag('config', id, {
+                        page_location: location.origin + location.pathname,
+                        page_referrer: document.referrer ? new URL(document.referrer).origin : '',
+                        allow_google_signals: false, allow_ad_personalization_signals: false
+                    });
+                    @if (request()->routeIs('*.properties.show'))
+                        gtag('event', 'view_property');
+                    @endif
+                    @if (session('lead_success') || (session('success') && request()->routeIs('*.contact.index', '*.publish.index')))
+                        gtag('event', 'generate_lead');
+                    @endif
+                    document.addEventListener('click', e => {
+                        if (e.target.closest('a[href^="https://wa.me/"]')) gtag('event', 'whatsapp_click');
+                    });
+                    const tag = document.createElement('script');
+                    tag.async = true;
+                    tag.src = 'https://www.googletagmanager.com/gtag/js?id=' + id;
+                    document.head.append(tag);
+                })();
+            </script>
+        @endif
+    @endguest
     <meta name="whatsapp-click-url" content="{{ route('whatsapp.click') }}">
     <title>@yield('title', config('app.name'))</title>
     <meta name="description" content="@yield('description', __('common.footer.tagline'))">

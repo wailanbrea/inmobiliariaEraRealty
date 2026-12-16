@@ -7,8 +7,9 @@
     $date = static fn ($value) => implode('/', array_reverse(explode('-', $value)));
 @endphp
 <a class="mb-md inline-flex text-label-md text-secondary hover:underline" href="{{ route('admin.reports.index') }}">← Volver a reportes</a>
+@include('admin.reports.marketing-realtime')
 <section class="{{ $card }} mb-md">
-    <h2 class="mb-sm font-heading text-title-lg">En la web ahora</h2>
+    <h2 class="mb-sm font-heading text-title-lg">En la web ahora · Contador de ERA Realty</h2>
     <div class="flex flex-wrap items-center gap-md">
         @include('admin.reports.live', ['online' => $stats['online']])
         <p><strong>{{ $number($stats['today']) }}</strong> visitantes hoy</p>

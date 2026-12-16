@@ -36,18 +36,20 @@ class SearchConsoleService
         return ['client_id' => $web['client_id'], 'client_secret' => $web['client_secret'], 'redirect_uri' => $redirect];
     }
 
-    public function authorizationUrl(string $state, string $verifier): string
+    public const ANALYTICS = 'https://www.googleapis.com/auth/analytics.readonly';
+
+    public function authorizationUrl(string $state, string $verifier, bool $analytics = false, bool $offline = true): string
     {
         $client = $this->client();
         $oauth = new OAuth2([
             'authorizationUri' => 'https://accounts.google.com/o/oauth2/v2/auth',
             'clientId' => $client['client_id'],
             'redirectUri' => $client['redirect_uri'],
-            'scope' => self::SCOPE,
+            'scope' => $analytics ? self::ANALYTICS : self::SCOPE,
             'codeVerifier' => $verifier,
         ]);
 
-        return (string) $oauth->buildFullAuthorizationUri(['state' => $state, 'access_type' => 'offline', 'prompt' => 'consent']);
+        return (string) $oauth->buildFullAuthorizationUri(['state' => $state, 'access_type' => $offline ? 'offline' : 'online', 'prompt' => 'consent']);
     }
 
     private function siteUrl(): string
@@ -55,13 +57,33 @@ class SearchConsoleService
         return 'https://www.googleapis.com/webmasters/v3/sites/'.rawurlencode(config('services.search_console.site'));
     }
 
-    public function authorize(string $code, string $verifier): void
+    public function exchange(string $code, string $verifier, bool $analytics = false): array
     {
         $token = Http::asForm()->timeout(10)->post(self::TOKEN_URL, $this->client() + [
             'grant_type' => 'authorization_code', 'code' => $code, 'code_verifier' => $verifier,
         ])->throw()->json();
-        if (empty($token['refresh_token']) || empty($token['access_token']) || ($token['scope'] ?? '') !== self::SCOPE) {
+        if (empty($token['access_token']) || ($token['scope'] ?? '') !== ($analytics ? self::ANALYTICS : self::SCOPE)) {
             throw new RuntimeException('Permiso de lectura incompleto.');
+        }
+
+        return $token;
+    }
+
+    public function refresh(string $encrypted): string
+    {
+        $credentials = $this->client();
+        unset($credentials['redirect_uri']);
+
+        return Http::asForm()->timeout(8)->post(self::TOKEN_URL, $credentials + [
+            'grant_type' => 'refresh_token', 'refresh_token' => Crypt::decryptString($encrypted),
+        ])->throw()->json('access_token') ?? throw new RuntimeException('OAuth');
+    }
+
+    public function authorize(string $code, string $verifier): void
+    {
+        $token = $this->exchange($code, $verifier);
+        if (empty($token['refresh_token'])) {
+            throw new RuntimeException('Permiso de renovación incompleto.');
         }
         $site = Http::withToken($token['access_token'])->timeout(10)->get($this->siteUrl())->throw();
         if ($site->json('permissionLevel') !== 'siteOwner') {
@@ -81,11 +103,7 @@ class SearchConsoleService
         $key = 'gsc:'.hash('sha256', implode('|', [$this->siteUrl(), $encrypted, $from, $to]));
 
         return Cache::remember($key, 900, function () use ($encrypted, $from, $to) {
-            $credentials = $this->client();
-            unset($credentials['redirect_uri']);
-            $token = Http::asForm()->timeout(8)->post(self::TOKEN_URL, $credentials + [
-                'grant_type' => 'refresh_token', 'refresh_token' => Crypt::decryptString($encrypted),
-            ])->throw()->json('access_token') ?? throw new RuntimeException('OAuth');
+            $token = $this->refresh($encrypted);
             $url = $this->siteUrl().'/searchAnalytics/query';
             $range = ['startDate' => $from, 'endDate' => $to, 'type' => 'web', 'dataState' => 'all'];
             $client = Http::withToken($token)->connectTimeout(3)->timeout(8);

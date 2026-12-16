@@ -1,0 +1,29 @@
+#tiempo-real .m-cards{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-top:14px}
+#tiempo-real .m-cards>div{background:#f5faf7;border:1px solid #d7e9df;color:#123f33;border-radius:14px;padding:16px;overflow-wrap:anywhere}
+#tiempo-real .m-cards strong{display:block;font-size:30px;font-variant-numeric:tabular-nums}
+#tiempo-real summary{cursor:pointer}
+#tiempo-real h3{font-weight:600}
+#rt-time{font-size:13px}
+@media(max-width:900px){#tiempo-real .m-cards{grid-template-columns:repeat(2,minmax(0,1fr))}}
+#tiempo-real .rt-head{display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:8px;color:#376452;font-size:13px}
+#tiempo-real h2,#tiempo-real h3{margin:8px 0 14px}
+#tiempo-real h3{font-size:17px}
+#rt-bars{display:flex;gap:clamp(2px,.5vw,9px);align-items:end;height:150px;border-bottom:1px solid #bedecd;background:repeating-linear-gradient(0deg,transparent 0 36px,#e4eee9 36px 37px)}
+#rt-bars>div{flex:1;text-align:center;font-size:12px;min-width:0}
+#rt-bars i{display:block;min-height:2px;background:linear-gradient(#69d7a7,#096047);border-radius:5px 5px 0 0}
+.rt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin:22px 0}
+.rt-grid article{padding:16px;border:1px solid #d7e9df;border-radius:16px;font-size:14px;min-width:0}
+.rt-grid .rt-world{grid-column:span 2;background:#f5faf7}
+#rt-pan{overflow:auto;max-height:330px}
+#rt-map{display:block;width:100%;fill:#cfe4da;stroke:#fff;stroke-width:.65}
+#rt-map [data-active]{fill:#13845e;cursor:pointer}
+#rt-map [data-active]:hover,#rt-map [data-selected]{fill:#063a30}
+#tiempo-real .rt-head button{min-width:34px;border-radius:9px;padding:5px 10px;background:#e0efe7;color:#095339;font-size:18px}
+#tiempo-real .rt-row{display:flex;gap:10px;align-items:center;justify-content:space-between;text-align:left;width:100%;overflow-wrap:anywhere;padding:10px 0;font-size:14px;font-weight:500;background:none;color:#123f33;border:0;border-radius:0;border-bottom:1px solid #e6eee9}
+#tiempo-real button.rt-row:hover{text-decoration:underline}
+.rt-row b{font-variant-numeric:tabular-nums}
+#rt-devices{margin-bottom:22px}
+#tiempo-real .rt-meter{display:block;height:5px;border-radius:6px;background:#20956b}
+@media(prefers-reduced-motion:no-preference){#rt-bars i,.rt-meter{transition:height .4s,width .4s}#tiempo-real strong.rt-change{animation:rt-count .4s ease-out}@keyframes rt-count{from{opacity:.5;transform:translateY(4px)}}}
+@media(max-width:1050px){.rt-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:620px){.rt-grid{grid-template-columns:1fr}.rt-grid .rt-world{grid-column:span 1}#rt-bars>div{font-size:9px}#tiempo-real .m-cards{grid-template-columns:1fr 1fr}#tiempo-real .m-cards>div{padding:11px}}

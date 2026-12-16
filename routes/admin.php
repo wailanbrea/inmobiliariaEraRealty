@@ -137,6 +137,8 @@ Route::middleware('auth')->group(function () {
         ->controller(\App\Modules\Reports\Controllers\Admin\SearchConsoleController::class)
         ->group(function () {
             Route::post('connect', 'connect')->name('connect');
+            Route::post('analytics/connect', 'connectAnalytics')->name('analytics.connect');
+            Route::post('analytics/disconnect', 'disconnectAnalytics')->name('analytics.disconnect');
             Route::get('callback', 'callback')->name('callback');
             Route::post('disconnect', 'disconnect')->name('disconnect');
         });
@@ -146,6 +148,7 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('index');
         Route::get('visitantes', [VisitorController::class, 'index'])->name('visitors');
         Route::get('visitantes/activos', [VisitorController::class, 'live'])->name('visitors.live');
+        Route::get('visitantes/google', [VisitorController::class, 'analytics'])->name('visitors.analytics');
         Route::get('search-console', [ReportController::class, 'searchConsole'])->name('search-console');
         Route::get('exportar', [ReportController::class, 'export'])->name('export');
     });
