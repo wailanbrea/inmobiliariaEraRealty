@@ -72,6 +72,14 @@
 @php $inventario = app(App\Modules\Reports\Services\ReportService::class)->inventory(); @endphp
 <p class="mb-md text-body-md text-on-surface-variant">{{ __('admin/reports.subtitle') }}</p>
 
+<div class="mb-md flex flex-wrap items-center gap-md">
+    <a class="inline-flex items-center gap-xs text-label-md text-secondary hover:underline"
+       href="{{ route('admin.reports.visitors', request()->only('desde', 'hasta')) }}">
+        <span aria-hidden="true" class="material-symbols-outlined">groups</span>
+        Actividad de visitantes
+    </a>
+    @include('admin.reports.live', ['online' => app(App\Modules\Reports\Services\VisitorActivity::class)->online()])
+</div>
 <a class="mb-md inline-flex flex-wrap items-center gap-xs text-label-md text-secondary hover:underline"
    href="{{ route('admin.reports.search-console', request()->only('desde', 'hasta')) }}">
     <span aria-hidden="true" class="material-symbols-outlined">query_stats</span>

@@ -16,6 +16,7 @@ use App\Modules\Properties\Controllers\Admin\PropertyController;
 use App\Modules\PropertyImages\Controllers\Admin\PropertyImageController;
 use App\Modules\PropertyTypes\Controllers\Admin\CatalogController;
 use App\Modules\Reports\Controllers\Admin\ReportController;
+use App\Modules\Reports\Controllers\VisitorController;
 use App\Modules\Settings\Controllers\Admin\SettingsController;
 use App\Modules\Users\Controllers\Admin\PasswordChangeController;
 use App\Modules\Users\Controllers\Admin\UserController;
@@ -143,6 +144,8 @@ Route::middleware('auth')->group(function () {
     // --- Reportes ---
     Route::prefix('reportes')->name('reports.')->group(function () {
         Route::get('/', [ReportController::class, 'index'])->name('index');
+        Route::get('visitantes', [VisitorController::class, 'index'])->name('visitors');
+        Route::get('visitantes/activos', [VisitorController::class, 'live'])->name('visitors.live');
         Route::get('search-console', [ReportController::class, 'searchConsole'])->name('search-console');
         Route::get('exportar', [ReportController::class, 'export'])->name('export');
     });

@@ -315,5 +315,11 @@
 <x-compare-bar />
 <x-whatsapp-float />
 
+@guest
+    @php $activityPage = '/'.ltrim(request()->path(), '/'); @endphp
+    <script defer src="{{ asset('js/visitor-activity.js') }}"
+            data-url="{{ route('activity.record', [], false) }}" data-page="{{ $activityPage }}"
+            data-signature="{{ hash_hmac('sha256', 'activity:'.$activityPage, config('app.key')) }}"></script>
+@endguest
 </body>
 </html>

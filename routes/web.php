@@ -9,6 +9,7 @@ use App\Modules\Pages\Controllers\Public\HomeController;
 use App\Modules\Pages\Controllers\Public\InvestController;
 use App\Modules\Pages\Controllers\Public\PublishPropertyController;
 use App\Modules\Properties\Controllers\Public\PropertyController;
+use App\Modules\Reports\Controllers\VisitorController;
 use App\Modules\Seo\Controllers\Public\RobotsController;
 use App\Modules\Seo\Controllers\Public\SitemapController;
 use App\Modules\WhatsApp\Controllers\Public\WhatsappClickController;
@@ -28,6 +29,8 @@ use Illuminate\Support\Facades\Route;
 | idioma activo. Ver docs/15_I18N.md.
 
 */
+
+Route::post('actividad', [VisitorController::class, 'record'])->middleware('throttle:120,1')->name('activity.record');
 
 Route::post('wa/click', [WhatsappClickController::class, 'store'])
     ->middleware('throttle:30,1')

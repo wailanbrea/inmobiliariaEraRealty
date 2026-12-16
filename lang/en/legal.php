@@ -15,6 +15,7 @@ return [
             ],
             'Browsing and security' => [
                 'We use session and security cookies to support navigation and protect forms. You can block them in your browser, although some features may stop working.',
+                'We use a first-party cookie for 90 days to estimate visitors. We count browsers with visible pages and group visits by page, hour, approximate country, device and source. This counter does not store IP addresses or individual journeys. Temporary activity entries expire after 30 minutes of inactivity and are cleared on subsequent signals. You can opt out with Global Privacy Control or Do Not Track.',
                 'We count property views and WhatsApp clicks. When you submit a form, we may record your IP address, browser and referring page to detect abuse, prevent spam and understand how inquiries reach us.',
             ],
             'Who receives your data' => [
