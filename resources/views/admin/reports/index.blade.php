@@ -21,6 +21,46 @@
 @isset($searchConsole)
 <a class="mb-md inline-flex text-label-md text-secondary hover:underline"
    href="{{ route('admin.reports.index', request()->only('desde', 'hasta')) }}">← Volver a reportes</a>
+<div class="mb-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm">
+    <p class="flex items-center gap-xs text-body-md font-semibold">
+        <span class="material-symbols-outlined" aria-hidden="true">{{ !$connected ? 'link_off' : ($error ? 'warning' : 'check_circle') }}</span>
+        Estado de Search Console:
+        @if (!$configured)
+            Sin configurar
+        @elseif (!$connected)
+            Pendiente de autorización
+        @elseif ($error)
+            No se pudo comprobar la conexión
+        @else
+            Conectado
+        @endif
+    </p>
+    <p class="mt-xs text-body-md text-on-surface-variant">{{ config('services.search_console.site') }}</p>
+    @if (session('gsc_message'))
+        <p role="status" class="mt-xs">{{ session('gsc_message') }}</p>
+    @endif
+    @if ($configured && auth()->user()->hasRole('super_admin'))
+        @unless ($connected)
+            <p class="mt-xs text-body-md">Conecta la cuenta propietaria del sitio y autoriza la lectura de los informes de Google.</p>
+        @endunless
+        <div class="mt-sm flex flex-wrap items-center gap-sm">
+            <form method="POST" action="{{ route('admin.gsc.connect') }}">
+                @csrf
+                <button class="h-11 rounded-lg bg-primary-container px-md text-label-md font-semibold text-on-primary">
+                    {{ $connected ? 'Volver a conectar' : 'Conectar con Google' }}
+                </button>
+            </form>
+            @if ($connected)
+                <form method="POST" action="{{ route('admin.gsc.disconnect') }}">
+                    @csrf
+                    <button class="h-11 rounded-lg border border-outline-variant px-sm text-label-md">Desconectar de ERA Realty</button>
+                </form>
+            @endif
+        </div>
+    @elseif (!$connected && $configured)
+        <p class="mt-xs text-body-md">Solo un superadministrador puede conectar la cuenta de Google.</p>
+    @endif
+</div>
 @else
 @php $inventario = app(App\Modules\Reports\Services\ReportService::class)->inventory(); @endphp
 <p class="mb-md text-body-md text-on-surface-variant">{{ __('admin/reports.subtitle') }}</p>
@@ -32,6 +72,7 @@
 </a>
 @endisset
 
+@if (!isset($searchConsole) || $connected)
 {{-- ============================ RANGO ============================ --}}
 <form method="GET" action="{{ route($rangeRoute) }}"
       class="mb-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm ambient-shadow">
@@ -79,9 +120,12 @@
         @endforeach
     </div>
 </form>
+@endif
 
 @isset($searchConsole)
-    @include('admin.reports.search-console')
+    @if ($connected || !$configured)
+        @include('admin.reports.search-console')
+    @endif
 @else
 {{-- ========================== MÉTRICAS ========================== --}}
 <div class="grid grid-cols-1 gap-sm sm:grid-cols-2 xl:grid-cols-4">

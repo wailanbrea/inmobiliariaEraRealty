@@ -1,25 +1,8 @@
-<p class="mb-md text-body-md text-on-surface-variant">
-    Búsqueda web · {{ config('services.search_console.site') }} · Fechas del Pacífico.
-    Los datos recientes pueden cambiar. Actualización cada 15 minutos al consultar.
-</p>
-@if (session('gsc_message'))
-    <p role="status" class="mb-sm">{{ session('gsc_message') }}</p>
-@endif
-@if ($configured && auth()->user()->hasRole('super_admin'))
-    <div class="mb-md flex flex-wrap items-center gap-sm">
-        <form method="POST" action="{{ route('admin.gsc.connect') }}">
-            @csrf
-            <button class="h-11 rounded-lg bg-primary-container px-md text-label-md font-semibold text-on-primary">
-                {{ $connected ? 'Volver a conectar' : 'Conectar con Google' }}
-            </button>
-        </form>
-        @if ($connected)
-            <form method="POST" action="{{ route('admin.gsc.disconnect') }}">
-                @csrf
-                <button class="h-11 rounded-lg border border-outline-variant px-sm text-label-md">Desconectar de ERA Realty</button>
-            </form>
-        @endif
-    </div>
+@if ($connected)
+    <p class="mb-md text-body-md text-on-surface-variant">
+        Búsqueda web · Fechas del Pacífico. Los datos recientes pueden cambiar.
+        Actualización cada 15 minutos al consultar.
+    </p>
 @endif
 @if ($error)
     <p role="alert">{{ $error }}</p>
