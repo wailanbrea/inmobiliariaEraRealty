@@ -27,6 +27,21 @@ it('protege la conexión y rechaza un retorno ajeno', function () {
     Storage::disk('search-console')->assertMissing('refresh.enc');
 });
 
+it('explica las apariciones sin clics y traduce países y equipos', function () {
+    $metrics = ['clicks' => 0, 'impressions' => 36, 'ctr' => 0, 'position' => 11.6];
+    $this->view('admin.reports.search-console', [
+        'connected' => true, 'error' => null, 'desde' => now()->subDays(29), 'hasta' => now(),
+        'data' => [
+            'total' => $metrics, 'query' => [],
+            'page' => [['keys' => ['https://erarealtyrd.com/']] + $metrics],
+            'country' => [['keys' => ['dom']] + $metrics],
+            'device' => [['keys' => ['MOBILE']] + $metrics],
+        ],
+    ])->assertSee('36 veces')->assertSee('todavía no registró clics')->assertSee('11,6')
+        ->assertSee('República Dominicana')->assertSee('Celular')->assertSee('Página de inicio')
+        ->assertSee('(Porcentaje de apariciones que terminaron en un clic)');
+});
+
 it('conecta con PKCE, cifra el permiso, consulta y desconecta', function () {
     $scope = 'https://www.googleapis.com/auth/webmasters.readonly';
     $response = $this->post(route('admin.gsc.connect'))->assertRedirect();
