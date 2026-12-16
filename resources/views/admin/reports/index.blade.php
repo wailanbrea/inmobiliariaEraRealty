@@ -33,8 +33,8 @@
    href="{{ route('admin.reports.index', request()->only('desde', 'hasta')) }}">← Volver a reportes</a>
 <div class="mb-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm">
     <p class="flex items-center gap-xs text-body-md font-semibold">
-        <span class="material-symbols-outlined" aria-hidden="true">{{ !$connected ? 'link_off' : ($error ? 'warning' : 'check_circle') }}</span>
-        Estado de Search Console: {{ $googleStatus }}
+        Estado de Search Console:
+        @include('admin.reports.google-status')
     </p>
     <p class="mt-xs text-body-md text-on-surface-variant">{{ config('services.search_console.site') }}</p>
     @if (session('gsc_message'))
@@ -77,8 +77,7 @@
     <span aria-hidden="true" class="material-symbols-outlined">query_stats</span>
     Google Search Console
     <span class="inline-flex items-center gap-xs rounded-full bg-surface-container px-sm py-1 text-on-surface">
-        <span aria-hidden="true" class="material-symbols-outlined text-[18px]">{{ $connected ? 'check_circle' : 'link_off' }}</span>
-        {{ $googleStatus }}
+        @include('admin.reports.google-status')
     </span>
 </a>
 @endisset
