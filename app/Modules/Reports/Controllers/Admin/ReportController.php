@@ -40,11 +40,13 @@ class ReportController extends Controller
         return view('admin.reports.index', compact('desde', 'hasta', 'data', 'error', 'configured', 'connected') + ['searchConsole' => true]);
     }
 
-    public function index(ReportRangeRequest $request): View
+    public function index(ReportRangeRequest $request, SearchConsoleService $google): View
     {
         [$desde, $hasta] = $request->range();
 
         return view('admin.reports.index', [
+            'configured' => $google->configured(),
+            'connected' => $google->connected(),
             'desde' => $desde,
             'hasta' => $hasta,
             'resumen' => $this->reports->summary($desde, $hasta),

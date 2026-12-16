@@ -14,9 +14,11 @@ beforeEach(function () {
 });
 
 it('protege la conexión y rechaza un retorno ajeno', function () {
+    $this->get(route('admin.reports.index'))->assertOk()->assertSee('Pendiente de autorización');
     $this->get(route('admin.reports.search-console'))->assertOk()
         ->assertSee('Pendiente de autorización')->assertSee('Conectar con Google');
     $this->post(route('admin.gsc.connect'))->assertRedirect();
+    $this->get(route('admin.reports.index'))->assertSee('Esperando autorización de Google');
     $this->get(route('admin.gsc.callback', ['state' => 'invalid', 'code' => 'wrong']))->assertForbidden();
     $this->actingAs(userWithRole('admin'))->post(route('admin.gsc.connect'))->assertForbidden();
     $this->get(route('admin.reports.search-console'))->assertOk()
@@ -42,9 +44,11 @@ it('conecta con PKCE, cifra el permiso, consulta y desconecta', function () {
     $url = route('admin.gsc.callback', ['state' => $params['state'], 'code' => 'valid']);
     $this->get($url)->assertRedirect(route('admin.reports.search-console'));
     $this->get($url)->assertForbidden();
+    $this->get(route('admin.reports.index'))->assertOk()->assertSee('Conectado');
     expect(Storage::disk('search-console')->get('refresh.enc'))->not->toContain('private-refresh');
     $this->get(route('admin.reports.search-console'))->assertOk()->assertSee('5,00 %')->assertSee('villa')->assertSee('Conectado');
     Http::assertSent(fn ($req) => $req->hasHeader('Authorization', 'Bearer renewed'));
     $this->post(route('admin.gsc.disconnect'))->assertRedirect();
+    $this->get(route('admin.reports.index'))->assertSee('Pendiente de autorización');
     Storage::disk('search-console')->assertMissing('refresh.enc');
 });

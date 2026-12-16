@@ -18,22 +18,23 @@
               focus:border-secondary focus:ring-2 focus:ring-secondary';
 @endphp
 
+@php
+    $authorizing = session('gsc.flow.user') === auth()->id() && session('gsc.flow.expires', 0) > time();
+    $googleStatus = match (true) {
+        !$configured => 'Sin configurar',
+        $authorizing && !$connected => 'Esperando autorización de Google',
+        !$connected => 'Pendiente de autorización',
+        !empty($error) => 'No se pudo comprobar la conexión',
+        default => 'Conectado',
+    };
+@endphp
 @isset($searchConsole)
 <a class="mb-md inline-flex text-label-md text-secondary hover:underline"
    href="{{ route('admin.reports.index', request()->only('desde', 'hasta')) }}">← Volver a reportes</a>
 <div class="mb-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-sm">
     <p class="flex items-center gap-xs text-body-md font-semibold">
         <span class="material-symbols-outlined" aria-hidden="true">{{ !$connected ? 'link_off' : ($error ? 'warning' : 'check_circle') }}</span>
-        Estado de Search Console:
-        @if (!$configured)
-            Sin configurar
-        @elseif (!$connected)
-            Pendiente de autorización
-        @elseif ($error)
-            No se pudo comprobar la conexión
-        @else
-            Conectado
-        @endif
+        Estado de Search Console: {{ $googleStatus }}
     </p>
     <p class="mt-xs text-body-md text-on-surface-variant">{{ config('services.search_console.site') }}</p>
     @if (session('gsc_message'))
@@ -41,7 +42,13 @@
     @endif
     @if ($configured && auth()->user()->hasRole('super_admin'))
         @unless ($connected)
-            <p class="mt-xs text-body-md">Conecta la cuenta propietaria del sitio y autoriza la lectura de los informes de Google.</p>
+            <p class="mt-xs text-body-md">
+                @if ($authorizing)
+                    Aún no recibimos el permiso. Completa la autorización en la misma ventana hasta que Google te devuelva a este informe. Si cerraste la pestaña, vuelve a iniciar la conexión.
+                @else
+                    Conecta la cuenta propietaria del sitio y autoriza la lectura de los informes de Google.
+                @endif
+            </p>
         @endunless
         <div class="mt-sm flex flex-wrap items-center gap-sm">
             <form method="POST" action="{{ route('admin.gsc.connect') }}">
@@ -65,10 +72,14 @@
 @php $inventario = app(App\Modules\Reports\Services\ReportService::class)->inventory(); @endphp
 <p class="mb-md text-body-md text-on-surface-variant">{{ __('admin/reports.subtitle') }}</p>
 
-<a class="mb-md inline-flex items-center gap-xs text-label-md text-secondary hover:underline"
+<a class="mb-md inline-flex flex-wrap items-center gap-xs text-label-md text-secondary hover:underline"
    href="{{ route('admin.reports.search-console', request()->only('desde', 'hasta')) }}">
     <span aria-hidden="true" class="material-symbols-outlined">query_stats</span>
     Google Search Console
+    <span class="inline-flex items-center gap-xs rounded-full bg-surface-container px-sm py-1 text-on-surface">
+        <span aria-hidden="true" class="material-symbols-outlined text-[18px]">{{ $connected ? 'check_circle' : 'link_off' }}</span>
+        {{ $googleStatus }}
+    </span>
 </a>
 @endisset
 
