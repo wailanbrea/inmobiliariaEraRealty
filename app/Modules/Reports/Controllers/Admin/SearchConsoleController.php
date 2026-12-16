@@ -28,7 +28,7 @@ class SearchConsoleController extends Controller
         $request->validate(['property' => ['nullable', 'regex:/^[1-9][0-9]{0,14}$/D'], 'offline' => 'sometimes|boolean']);
         $flow = [
             'state' => 'ga4.'.bin2hex(random_bytes(32)), 'verifier' => bin2hex(random_bytes(48)),
-            'user' => $request->user()->getKey(), 'expires' => now()->addMinutes(10)->timestamp,
+            'user' => $request->user()->getKey(), 'expires' => now()->addMinutes(30)->timestamp,
             'property' => $request->input('property'), 'offline' => $request->boolean('offline'),
         ];
         $request->session()->put('ga4.flow', $flow);
@@ -46,13 +46,19 @@ class SearchConsoleController extends Controller
     public function callback(Request $request, SearchConsoleService $google, GoogleAnalytics $analytics): RedirectResponse
     {
         $ga4 = is_string($request->query('state')) && str_starts_with($request->query('state'), 'ga4.');
-        $flow = $request->session()->pull($ga4 ? 'ga4.flow' : 'gsc.flow');
+        $key = $ga4 ? 'ga4.flow' : 'gsc.flow';
+        $flow = $request->session()->get($key);
         abort_unless($flow && $flow['user'] === $request->user()->getKey()
-            && $flow['expires'] > time() && is_string($request->query('state'))
+            && is_string($request->query('state'))
             && hash_equals($flow['state'], $request->query('state')), 403);
+        $request->session()->forget($key);
 
         $response = redirect()->route($ga4 ? 'admin.reports.visitors' : 'admin.reports.search-console')
             ->header('Referrer-Policy', 'no-referrer')->header('Cache-Control', 'no-store');
+        if ($flow['expires'] <= now()->timestamp) {
+            return $response->with($ga4 ? 'ga4_message' : 'gsc_message',
+                'Venció el tiempo de autorización. Pulsa «Conectar con Google» para volver a empezar.');
+        }
         if (! is_string($request->query('code')) || ! $request->filled('code')) {
             return $response->with($ga4 ? 'ga4_message' : 'gsc_message', 'Se canceló la autorización de Google.');
         }

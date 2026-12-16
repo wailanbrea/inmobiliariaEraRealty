@@ -38,6 +38,7 @@ it('vincula solo el flujo de ERA, renueva y comparte las nueve lecturas sin divu
                 Http::response(['rows' => [['metricValues' => [['value' => '7']]]]]),
     ]);
     $url = route('admin.gsc.callback', ['state' => $params['state'], 'code' => 'valid']);
+    $this->travel(14)->minutes();
     $this->get($url)->assertRedirect(route('admin.reports.visitors'))->assertSessionHas('ga4_message', 'Google Analytics conectado.');
     $this->get($url)->assertForbidden();
     expect(Storage::disk('search-console')->get('analytics.json'))->not->toContain('private-refresh');
@@ -54,6 +55,18 @@ it('vincula solo el flujo de ERA, renueva y comparte las nueve lecturas sin divu
     $this->actingAs(userWithRole('super_admin'))->post(route('admin.gsc.analytics.disconnect'))->assertRedirect();
     Storage::disk('search-console')->assertMissing('analytics.json');
     expect(Storage::disk('search-console')->get('refresh.enc'))->toBe('other-permission');
+});
+
+it('permite reiniciar un intento vencido sin canjear ni reutilizar el código', function () {
+    Http::fake();
+    $start = $this->post(route('admin.gsc.analytics.connect'))->assertRedirect();
+    parse_str(parse_url($start->headers->get('Location'), PHP_URL_QUERY), $params);
+    $this->travel(31)->minutes();
+    $url = route('admin.gsc.callback', ['state' => $params['state'], 'code' => 'expired']);
+    $this->get($url)->assertRedirect(route('admin.reports.visitors'))
+        ->assertSessionHas('ga4_message', fn ($message) => str_contains($message, 'Venció'));
+    $this->get($url)->assertForbidden();
+    Http::assertNothingSent();
 });
 
 it('limita la configuración al superadministrador y rechaza un dominio ajeno', function () {
