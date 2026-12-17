@@ -2,6 +2,10 @@
     use App\Support\Locale;
     $meta = Locale::meta();
     $alternates = Locale::alternates();
+    $canonical = url()->current();
+    if (request()->routeIs('*.properties.index') && ! $hasFilters && $properties->currentPage() > 1) {
+        $canonical .= '?page='.$properties->currentPage();
+    }
 @endphp
 <!DOCTYPE html>
 <html lang="{{ $meta['html_lang'] }}" class="h-full">
@@ -53,7 +57,7 @@
     @if (isset($alternates[Locale::default()]))
         <link rel="alternate" hreflang="x-default" href="{{ $alternates[Locale::default()] }}">
     @endif
-    <link rel="canonical" href="{{ url()->current() }}">
+    <link rel="canonical" href="{{ $canonical }}">
 
     <meta property="og:locale" content="{{ $meta['og_locale'] }}">
     @foreach (Locale::codes() as $code)
@@ -74,7 +78,7 @@
          WhatsApp, y un enlace sin imagen se ve como un enlace sospechoso. --}}
     <meta property="og:title" content="@yield('title', setting('seo_default_title') ?: config('app.name'))">
     <meta property="og:description" content="@yield('description', setting('seo_default_description') ?: __('common.footer.tagline'))">
-    <meta property="og:url" content="{{ url()->current() }}">
+    <meta property="og:url" content="{{ $canonical }}">
 
     @php
         $ogPorDefecto = setting('seo_default_og_image') ?: setting('site_logo');

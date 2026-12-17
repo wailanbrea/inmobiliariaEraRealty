@@ -3,7 +3,7 @@
 @php
     $traduccion = $property->translated();
     $metaTitulo = $traduccion?->meta_title
-        ?: trim("{$property->title} · {$property->locationLabel()}");
+        ?: implode(' · ', array_filter([$property->title, $property->locationLabel()]));
     // OJO: nunca dejar esto en null.
     // @section('nombre', null) NO asigna un valor: Blade lo interpreta como
     // una sección que se ABRE, llama a ob_start() y espera un @endsection que
@@ -11,7 +11,7 @@
     // Por eso el respaldo termina siempre en una cadena.
     $metaDesc = $traduccion?->meta_description
         ?: $property->short_description
-        ?: setting('seo_default_description', '');
+        ?: \App\Support\Seo::propertyDescription($property);
 
     $portada = $property->images->firstWhere('is_main', true) ?? $property->images->first();
 @endphp

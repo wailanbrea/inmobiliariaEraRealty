@@ -1,13 +1,13 @@
 @extends('layouts.public')
 
-@section('title', __('properties.index.title') . ' · ' . setting('site_name'))
+@section('title', __('properties.index.title') . ($properties->currentPage() > 1 ? ' · '.(app()->getLocale() === 'en' ? 'Page ' : 'Página ').$properties->currentPage() : '') . ' · ' . setting('site_name'))
 @section('description', __('properties.index.description'))
 
 @push('head')
     {{-- Un listado filtrado apunta su canonical al listado limpio: si no,
          Google indexaria miles de URL casi duplicadas.
          Ver docs/07_SEO.md sección 4. --}}
-    @if ($hasFilters)
+    @if ($hasFilters || request()->filled('orden') || $properties->currentPage() > $properties->lastPage())
         <meta name="robots" content="noindex, follow">
     @endif
 @endpush

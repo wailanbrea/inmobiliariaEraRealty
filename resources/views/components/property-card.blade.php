@@ -19,7 +19,7 @@
 @if ($property->slug !== null)
 @php
     $imagen = $property->mainImage;
-    $enlace = lroute('properties.show', ['slug' => $property->slug]);
+    $enlace = lroute('properties.show', ['slug' => $property->slug], $property->translated()?->locale);
 @endphp
 
 {{-- data-compare-card marca desde donde despega la miniatura que vuela hasta

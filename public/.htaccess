@@ -14,6 +14,8 @@
     RewriteRule .* - [E=HTTP_X_XSRF_TOKEN:%{HTTP:X-XSRF-Token}]
 
     # Redirect Trailing Slashes If Not A Folder...
+    # Laravel resolves legacy WordPress links directly to the final property.
+    RewriteCond %{REQUEST_URI} !^/(property/[^/]+|propiedades/page/[0-9]+)/$
     RewriteCond %{REQUEST_FILENAME} !-d
     RewriteCond %{REQUEST_URI} (.+)/$
     RewriteRule ^ %1 [L,R=301]

@@ -42,6 +42,8 @@ Route::post('wa/click', [WhatsappClickController::class, 'store'])
 */
 Route::get('sitemap.xml', [SitemapController::class, 'index'])->name('sitemap');
 Route::get('robots.txt', [RobotsController::class, 'index'])->name('robots');
+Route::get('property/{slug}', [PropertyController::class, 'legacy']);
+Route::get('propiedades/page/{page}', [PropertyController::class, 'legacyPage'])->whereNumber('page');
 
 foreach (Locale::codes() as $locale) {
 

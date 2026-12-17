@@ -21,6 +21,33 @@ beforeEach(function () {
 |--------------------------------------------------------------------------
 */
 
+it('recupera fichas antiguas sin redirigir páginas inexistentes a la portada', function () {
+    $property = Property::factory()->published()->create([
+        'property_type_id' => PropertyType::first()->id, 'status' => PropertyStatus::Available,
+    ]);
+    app(PropertyService::class)->syncTranslations($property, [
+        'es' => ['title' => 'Villa en Cap Cana'], 'en' => ['title' => 'Villa in Cap Cana'],
+    ]);
+    $this->get('/property/villa-en-cap-cana/')->assertStatus(301)->assertRedirect('/propiedades/villa-en-cap-cana');
+    $this->get('/property/no-existe/')->assertNotFound();
+    $this->get('/en/properties/villa-en-cap-cana')->assertStatus(301)->assertRedirect('/en/properties/villa-in-cap-cana');
+    $this->travel(1)->hour();
+    $this->get('/propiedades/villa-en-cap-cana')->assertOk()
+        ->assertSee('hreflang="en" href="'.url('/en/properties/villa-in-cap-cana').'"', false)
+        ->assertSee('name="description" content="Villa en Cap Cana', false);
+    expect($property->fresh()->updated_at->equalTo($property->updated_at))->toBeTrue();
+});
+
+it('distingue las páginas del catálogo de sus variantes de ordenación', function () {
+    Property::factory()->count(10)->published()->create([
+        'property_type_id' => PropertyType::first()->id, 'status' => PropertyStatus::Available,
+    ])->each(fn ($p) => app(PropertyService::class)->syncTranslations($p, ['es' => ['title' => 'Casa '.$p->id]]));
+    $this->get('/propiedades/page/2/')->assertStatus(301)->assertRedirect('/propiedades?page=2');
+    $this->get('/propiedades?page=2')->assertOk()->assertDontSee('noindex')
+        ->assertSee('rel="canonical" href="'.url('/propiedades').'?page=2"', false);
+    $this->get('/propiedades?orden=area_desc&page=2')->assertSee('noindex, follow');
+});
+
 it('sirve el sitemap como xml valido', function () {
     $respuesta = $this->get('/sitemap.xml')
         ->assertOk()

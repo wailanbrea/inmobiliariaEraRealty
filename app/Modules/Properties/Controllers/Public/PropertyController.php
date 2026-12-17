@@ -10,7 +10,9 @@ use App\Modules\Properties\Models\Property;
 use App\Modules\Properties\Services\PropertySearchService;
 use App\Modules\PropertyTypes\Models\PropertyType;
 use App\Modules\Reports\Services\ViewTracker;
+use App\Support\Locale;
 use Illuminate\Http\JsonResponse;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\View\View;
@@ -50,7 +52,7 @@ class PropertyController extends Controller
             'location' => $property->locationLabel(),
             'price' => $property->formattedPrice(),
             'image' => $property->mainImage?->thumbnailUrl(),
-            'url' => lroute('properties.show', ['slug' => $property->slug]),
+            'url' => lroute('properties.show', ['slug' => $property->slug], $property->translated()?->locale),
         ])->values())->header('X-Robots-Tag', 'noindex');
     }
 
@@ -95,15 +97,42 @@ class PropertyController extends Controller
         return view('public.properties.index', $data);
     }
 
-    public function show(Request $request, string $slug): View
+    private const RENAMED = [
+        'villa-vacacional-matua' => 'villa-vacacional-matua-la-cuaba-pedro-brand',
+        'apartamento-de-2-niveles-listo-para-extrenar' => 'apartamento-de-2-niveles-listo-para-estrenar',
+    ];
+
+    public function legacyPage(int $page): RedirectResponse
+    {
+        abort_unless($page > 0 && $page <= ceil(Property::published()->count() / PropertySearchService::PER_PAGE), 404);
+
+        return redirect()->route('es.properties.index', $page === 1 ? [] : ['page' => $page], 301);
+    }
+
+    public function legacy(string $slug): RedirectResponse
+    {
+        $target = self::RENAMED[$slug] ?? $slug;
+        $property = Property::published()
+            ->whereHas('translations', fn ($q) => $q->where('locale', 'es')->where('slug', $target))
+            ->firstOrFail();
+
+        return redirect()->route('es.properties.show', ['slug' => $property->translatedSlug('es')], 301);
+    }
+
+    public function show(Request $request, string $slug): View|RedirectResponse
     {
         $property = Property::query()
-            ->whereHas('translations', fn ($q) => $q->where('slug', $slug))
+            ->whereHas('translations', fn ($q) => $q->where('slug', $slug)->where('locale', Locale::current()))
             ->with(['translations', 'type', 'province', 'city', 'sector', 'agent', 'amenities', 'images'])
             ->first();
 
         if (! $property) {
-            throw new NotFoundHttpException;
+            $target = self::RENAMED[$slug] ?? $slug;
+            $other = Property::published()->with('translations')
+                ->whereHas('translations', fn ($q) => $q->where('slug', $target))->firstOrFail();
+            $translation = $other->translated(Locale::current());
+
+            return redirect()->route($translation->locale.'.properties.show', ['slug' => $translation->slug], 301);
         }
 
         // Las fichas no publicadas solo se ven con el enlace firmado de la
@@ -112,6 +141,7 @@ class PropertyController extends Controller
             throw new NotFoundHttpException;
         }
 
+        $request->attributes->set('localizedProperty', $property);
         $this->registerView($request, $property);
 
         return view('public.properties.show', [
@@ -150,7 +180,8 @@ class PropertyController extends Controller
 
         $request->session()->put($clave, true);
 
-        $property->incrementQuietly('views_count');
+        // Una visita no es una edición del contenido ni cambia el lastmod del sitemap.
+        Property::withoutTimestamps(fn () => $property->incrementQuietly('views_count'));
 
         // La analitica nunca puede tumbar la ficha que el visitante vino a
         // ver: si la escritura falla, se anota y se sigue.

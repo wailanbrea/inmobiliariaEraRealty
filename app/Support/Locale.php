@@ -107,6 +107,15 @@ class Locale
         }
 
         $params = $route->parameters();
+        if ($base === 'properties.show' && ($property = request()->attributes->get('localizedProperty'))) {
+            $params['slug'] = $property->translatedSlug($locale);
+            if (! $params['slug']) {
+                return null;
+            }
+        }
+        if ($base === 'properties.index' && request()->integer('page') > 1) {
+            $params['page'] = request()->integer('page');
+        }
 
         // Un parametro de modelo puede tener slug distinto en cada idioma.
         // Los modelos traducibles expondran translatedSlug() en la Fase 2.

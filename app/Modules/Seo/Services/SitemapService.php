@@ -105,7 +105,7 @@ class SitemapService
             ->flatMap(fn (Property $property) => $this->localizedEntries(
                 $property,
                 'properties.show',
-                $property->updated_at,
+                $property->translations->pluck('updated_at')->push($property->updated_at)->max(),
                 '0.8',
                 'weekly'
             ));

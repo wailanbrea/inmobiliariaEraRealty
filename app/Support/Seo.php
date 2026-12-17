@@ -2,7 +2,9 @@
 
 namespace App\Support;
 
+use App\Modules\Properties\Models\Property;
 use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
 
 /**
  * Datos estructurados de alcance global.
@@ -13,6 +15,22 @@ use Illuminate\Support\Facades\Storage;
  */
 class Seo
 {
+    public static function propertyDescription(Property $property): string
+    {
+        $english = Locale::current() === 'en';
+        $area = $property->construction_area ?: $property->land_area;
+        $details = array_filter([
+            $property->title,
+            $property->locationLabel(),
+            $area > 0 ? (float) $area.' m²' : null,
+            $property->bedrooms ? $property->bedrooms.($english ? ' bedrooms' : ' hab.') : null,
+            $property->price ? $property->formattedPrice() : null,
+            $property->reference_code ? 'Ref. '.$property->reference_code : null,
+        ]);
+
+        return Str::limit(implode(' · ', $details), 158, '…');
+    }
+
     /**
      * Ficha de la organizacion en schema.org.
      *
