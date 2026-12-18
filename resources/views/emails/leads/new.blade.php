@@ -8,5 +8,9 @@
 
 {{ $lead->message }}
 
+@if(!empty($lead->details['photos']))
+[Ver solicitud y fotos ({{ count($lead->details['photos']) }})]({{ route('admin.leads.show', $lead) }})
+@endif
+
 {{ config('app.name') }}
 </x-mail::message>

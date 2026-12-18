@@ -8,7 +8,25 @@
         <div><p class="text-caption text-on-surface-variant">{{ __('admin/leads.fields.contact') }}</p><h2 class="text-title-lg">{{ $lead->name }}</h2><p><a href="tel:{{ preg_replace('/\D+/', '', $lead->phone) }}" class="text-secondary">{{ $lead->phone }}</a>@if($lead->email) | <a href="mailto:{{ $lead->email }}" class="text-secondary">{{ $lead->email }}</a>@endif</p></div>
         <div><p class="text-caption text-on-surface-variant">{{ __('admin/leads.fields.message') }}</p><p class="whitespace-pre-line text-body-md">{{ $lead->message ?: '-' }}</p></div>
         @if($lead->property)<div><p class="text-caption text-on-surface-variant">{{ __('admin/leads.fields.property') }}</p><a href="{{ route('admin.properties.edit', $lead->property) }}" class="text-secondary hover:underline">{{ $lead->property->reference_code }} | {{ $lead->property->title }}</a></div>@endif
-        @if($lead->details)<div class="grid gap-xs rounded-lg bg-surface-container-low p-sm md:grid-cols-2">@foreach($lead->details as $key => $value)<p><span class="text-caption text-on-surface-variant">{{ $key }}</span><br>{{ is_scalar($value) ? $value : json_encode($value) }}</p>@endforeach</div>@endif
+        @if($lead->details)
+            <div class="grid gap-xs rounded-lg bg-surface-container-low p-sm md:grid-cols-2">
+                @foreach($lead->details as $key => $value)
+                    @continue($key === 'photos')
+                    <p><span class="text-caption text-on-surface-variant">{{ $key }}</span><br>{{ is_scalar($value) ? $value : json_encode($value) }}</p>
+                @endforeach
+            </div>
+            @if(!empty($lead->details['photos']) && auth()->user()->hasAnyRole(['super_admin', 'admin']))
+                <h2>Fotos de la propiedad ({{ count($lead->details['photos']) }})</h2>
+                <div class="grid grid-cols-2 gap-xs">
+                    @foreach($lead->details['photos'] as $index => $photo)
+                        @php $url = route('admin.leads.photo', [$lead, $index]); @endphp
+                        <a href="{{ $url }}" target="_blank" rel="noopener">
+                            <img src="{{ $url }}" alt="Foto {{ $index + 1 }}" loading="lazy" class="w-full rounded-lg" style="aspect-ratio:4/3;object-fit:cover">
+                        </a>
+                    @endforeach
+                </div>
+            @endif
+        @endif
         <details class="rounded-lg border border-outline-variant/40 p-sm"><summary class="cursor-pointer text-label-md">{{ __('admin/leads.fields.technical') }}</summary><dl class="mt-sm text-caption text-on-surface-variant"><dt>IP</dt><dd>{{ $lead->ip_address ?: '-' }}</dd><dt>User agent</dt><dd class="break-all">{{ $lead->user_agent ?: '-' }}</dd><dt>Referrer</dt><dd class="break-all">{{ $lead->referrer_url ?: '-' }}</dd></dl></details>
     </section>
     <aside class="h-fit rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow">

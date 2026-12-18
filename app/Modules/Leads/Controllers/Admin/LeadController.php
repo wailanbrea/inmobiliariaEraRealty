@@ -11,6 +11,7 @@ use App\Modules\Leads\Requests\UpdateLeadRequest;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -31,6 +32,19 @@ class LeadController extends Controller
             'lead' => $lead->load(['property.translations', 'assignee']),
             'statuses' => LeadStatus::cases(),
             'users' => User::query()->where('is_active', true)->orderBy('name')->get(),
+        ]);
+    }
+
+    public function photo(Lead $lead, int $index): StreamedResponse
+    {
+        $path = $lead->details['photos'][$index] ?? '';
+        abort_unless($lead->source === LeadSource::PublishProperty
+            && preg_match('~^lead-photos/[a-zA-Z0-9]{40}\.webp$~D', $path)
+            && Storage::disk('local')->exists($path), 404);
+
+        return Storage::disk('local')->response($path, 'foto-'.($index + 1).'.webp', [
+            'Content-Type' => 'image/webp', 'Cache-Control' => 'private, no-store',
+            'X-Content-Type-Options' => 'nosniff',
         ]);
     }
 

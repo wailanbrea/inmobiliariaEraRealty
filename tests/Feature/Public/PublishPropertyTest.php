@@ -9,6 +9,8 @@ use Database\Seeders\PropertyTypeSeeder;
 use Database\Seeders\SettingsSeeder;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Http\UploadedFile;
 
 beforeEach(function () {
     $this->seed([SettingsSeeder::class, PropertyTypeSeeder::class]);
@@ -43,6 +45,35 @@ it('guarda la solicitud sin crear una propiedad', function () {
     expect($lead->source)->toBe(LeadSource::PublishProperty)
         ->and($lead->details['location'])->toBe('Piantini')
         ->and(Property::count())->toBe(0);
+});
+
+it('optimiza diez fotos privadas y rechaza excesos y archivos falsos', function () {
+    Mail::fake();
+    Storage::fake('local');
+    $data = [
+        'name' => 'Eva', 'phone' => '8295550101', 'form_token' => publishFormToken(),
+        'property_type_id' => PropertyType::firstOrFail()->id, 'operation_type' => 'sale',
+        'province_id' => Province::firstOrFail()->id, 'location' => 'Centro',
+        'currency' => 'USD', 'consent' => '1',
+    ];
+    $file = UploadedFile::fake()->image('foto.jpg', 120, 100);
+    $url = '/publica-tu-propiedad';
+    $this->post($url, $data + ['photos' => array_fill(0, 11, $file)])->assertSessionHasErrors('photos');
+    $this->post($url, $data + ['photos' => [UploadedFile::fake()->createWithContent('fake.jpg', 'texto')]])->assertSessionHasErrors('photos');
+    expect(Lead::count())->toBe(0);
+    $photos = array_fill(0, 10, $file);
+    $photos[0] = UploadedFile::fake()->image('vertical.png', 600, 2400);
+    $this->post($url, $data + ['photos' => $photos])->assertSessionHasNoErrors()->assertRedirect($url);
+    $lead = Lead::firstOrFail();
+    expect($lead->details['photos'])->toHaveCount(10);
+    $info = getimagesizefromstring(Storage::disk('local')->get($lead->details['photos'][0]));
+    expect($info['mime'])->toBe('image/webp')->and($info[1])->toBe(1920);
+    $photo = route('admin.leads.photo', [$lead, 0]);
+    $this->get($photo)->assertRedirect();
+    $this->actingAs(userWithRole('editor'))->get($photo)->assertForbidden();
+    $this->actingAs(userWithRole('super_admin'))->get(route('admin.leads.show', $lead))->assertOk()->assertSee($photo);
+    $this->get($photo)->assertOk()->assertHeader('Content-Type', 'image/webp');
+    $this->get(route('admin.leads.photo', [$lead, 10]))->assertNotFound();
 });
 
 it('exige consentimiento y datos basicos de la propiedad', function () {

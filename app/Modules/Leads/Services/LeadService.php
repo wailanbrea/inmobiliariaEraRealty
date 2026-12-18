@@ -13,6 +13,10 @@ use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Crypt;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Intervention\Image\ImageManager;
 use Throwable;
 
 class LeadService
@@ -29,7 +33,8 @@ class LeadService
 
     public function create(LeadSource $source, array $data, Request $request, array $details = []): Lead
     {
-        $lead = Lead::create([
+        $spam = $this->isSpam($data);
+        $attributes = [
             'source' => $source,
             'name' => $data['name'],
             'phone' => $data['phone'],
@@ -40,11 +45,38 @@ class LeadService
             'interest_type' => $data['interest_type'] ?? null,
             'preferred_contact' => $data['preferred_contact'] ?? null,
             'budget_range' => $data['budget_range'] ?? null,
-            'status' => $this->isSpam($data) ? LeadStatus::Spam : LeadStatus::New,
+            'status' => $spam ? LeadStatus::Spam : LeadStatus::New,
             'ip_address' => $request->ip(),
             'user_agent' => mb_substr((string) $request->userAgent(), 0, 500),
             'referrer_url' => mb_substr((string) $request->headers->get('referer'), 0, 500),
-        ]);
+        ];
+
+        $paths = [];
+        try {
+            if (! $spam && $source === LeadSource::PublishProperty && ! empty($data['photos'])) {
+                $manager = ImageManager::gd(decodeAnimation: false, strip: true);
+                foreach ($data['photos'] as $file) {
+                    $webp = $manager->read($file->getRealPath())
+                        ->scaleDown(width: 1920, height: 1920)->toWebp(quality: 82);
+                    $path = 'lead-photos/'.Str::random(40).'.webp';
+                    $paths[] = $path;
+                    if (! Storage::disk('local')->put($path, (string) $webp)) {
+                        throw new \RuntimeException('No se pudo escribir la foto de la solicitud.');
+                    }
+                }
+                $attributes['details']['photos'] = $paths;
+            }
+            $lead = Lead::create($attributes);
+        } catch (Throwable $error) {
+            if ($paths) {
+                Storage::disk('local')->delete($paths);
+            }
+            if (empty($data['photos'])) {
+                throw $error;
+            }
+            report($error);
+            throw ValidationException::withMessages(['photos' => __('publish.retry')]);
+        }
 
         if ($lead->status !== LeadStatus::Spam) {
             $this->notify($lead);

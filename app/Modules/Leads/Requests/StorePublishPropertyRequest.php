@@ -8,6 +8,20 @@ class StorePublishPropertyRequest extends PublicLeadRequest
     {
         return [
             ...$this->contactRules(),
+            'photos' => ['bail', 'array', 'max:10', function ($attribute, $files, $fail) {
+                $total = 0;
+                foreach ($files as $file) {
+                    if (! $file instanceof \Illuminate\Http\UploadedFile || ! $file->isValid()) {
+                        return $fail(__('publish.invalid'));
+                    }
+                    $total += $file->getSize();
+                    $size = @getimagesize($file->getRealPath());
+                    if (! $size || $size[0] * $size[1] > 25000000 || $total > 35 * 1048576) {
+                        return $fail(__('publish.invalid'));
+                    }
+                }
+            }],
+            'photos.*' => ['bail', 'file', 'max:8192', 'mimes:jpg,jpeg,png,webp'],
             'property_type_id' => ['required', 'integer', 'exists:property_types,id'],
             'operation_type' => ['required', 'in:sale,rent,temporary_rent'],
             'province_id' => ['required', 'integer', 'exists:provinces,id'],
@@ -20,5 +34,10 @@ class StorePublishPropertyRequest extends PublicLeadRequest
             'message' => ['nullable', 'string', 'max:5000'],
             'consent' => ['accepted'],
         ];
+    }
+
+    public function messages(): array
+    {
+        return ['photos.max' => __('publish.invalid'), 'photos.*.*' => __('publish.invalid')];
     }
 }

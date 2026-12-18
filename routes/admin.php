@@ -166,6 +166,8 @@ Route::middleware('auth')->group(function () {
         Route::get('/', [LeadController::class, 'index'])->name('index');
         Route::get('exportar', [LeadController::class, 'export'])->name('export');
         Route::get('{lead}', [LeadController::class, 'show'])->name('show');
+        Route::get('{lead}/fotos/{index}', [LeadController::class, 'photo'])
+            ->middleware('role:super_admin|admin')->whereNumber('index')->name('photo');
         Route::put('{lead}', [LeadController::class, 'update'])->name('update');
     });
 

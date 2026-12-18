@@ -3,6 +3,11 @@
 return [
 
     'title' => 'List your property',
+    'photos' => 'Property photos (optional)',
+    'limits' => 'Select up to 10 JPG, PNG or WebP photos. Maximum 8 MB each and 35 MB total. We optimize them for the web before saving.',
+    'invalid' => 'Check your photos: up to 10 JPG, PNG or WebP files, up to 8 MB and 25 megapixels each, 35 MB total.',
+    'retry' => 'We could not save your photos. Please select them again and retry.',
+    'reselect' => 'If you attached photos, please select them again before submitting.',
     'description' => 'Request a professional evaluation of your property.',
 
     'heading' => 'Tell us about your property',
