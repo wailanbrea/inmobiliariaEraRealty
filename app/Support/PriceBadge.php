@@ -9,6 +9,14 @@ class PriceBadge
     ];
 
     public const SIZES = ['small' => '5px 12px', 'medium' => '7px 16px', 'large' => '10px 20px'];
+    public const AVAILABLE_DEFAULTS = ['font' => 12] + self::DEFAULTS;
+    public const AVAILABLE_SIZES = ['small' => '1px 6px', 'medium' => '2px 8px', 'large' => '4px 12px'];
+    public const DETAIL_SIZES = ['small' => '2px 12px', 'medium' => '4px 16px', 'large' => '6px 20px'];
+
+    public static function available(): array
+    {
+        return (array) setting('available_badge') + self::AVAILABLE_DEFAULTS;
+    }
     public const SHAPES = ['oval' => '999px', 'rounded' => '10px', 'rectangle' => '0px'];
 
     public static function current(): array

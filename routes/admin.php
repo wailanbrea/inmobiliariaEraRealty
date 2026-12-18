@@ -63,6 +63,7 @@ Route::middleware('auth')->group(function () {
         Route::get('general', [SettingsController::class, 'general'])->name('general');
         Route::put('general', [SettingsController::class, 'updateGeneral'])->name('general.update');
         Route::put('precio-tarjetas', [SettingsController::class, 'updatePriceBadge'])->name('price-badge');
+        Route::put('etiqueta-disponible', [SettingsController::class, 'updatePriceBadge'])->name('available-badge');
 
         Route::get('whatsapp', [SettingsController::class, 'whatsapp'])->name('whatsapp');
         Route::put('whatsapp', [SettingsController::class, 'updateWhatsapp'])->name('whatsapp.update');

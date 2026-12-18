@@ -55,22 +55,24 @@ class SettingsController extends Controller
     public function updatePriceBadge(Request $request): RedirectResponse
     {
         abort_unless($request->user()->can('manage_settings'), 403);
+        $available = $request->route()->getName() === 'admin.settings.available-badge';
+        $key = $available ? 'available_badge' : 'price_badge';
         $colors = ['required', 'string', 'regex:/^#[a-fA-F0-9]{6}$/D'];
         $values = $request->validate([
             'start' => $colors, 'end' => $colors,
             'size' => ['required', 'in:'.implode(',', array_keys(PriceBadge::SIZES))],
             'shape' => ['required', 'in:'.implode(',', array_keys(PriceBadge::SHAPES))],
-            'font' => ['required', 'integer', 'between:13,22'],
+            'font' => ['required', 'integer', $available ? 'between:10,16' : 'between:13,22'],
         ]);
-        if (! $this->settings->has('price_badge')) {
-            Setting::firstOrCreate(['key' => 'price_badge'], [
-                'type' => 'json', 'group' => 'general', 'value' => json_encode(PriceBadge::DEFAULTS),
+        if (! $this->settings->has($key)) {
+            Setting::firstOrCreate(['key' => $key], [
+                'type' => 'json', 'group' => 'general', 'value' => json_encode($available ? PriceBadge::AVAILABLE_DEFAULTS : PriceBadge::DEFAULTS),
             ]);
             $this->settings->flush();
         }
-        $this->settings->set('price_badge', $values);
+        $this->settings->set($key, $values);
 
-        return redirect()->route('admin.settings.general')->with('status', 'Diseño del precio guardado.');
+        return redirect()->route('admin.settings.general')->with('status', $available ? 'Diseño de «Disponible» guardado.' : 'Diseño del precio guardado.');
     }
 
     public function updateGeneral(GeneralSettingsRequest $request): RedirectResponse

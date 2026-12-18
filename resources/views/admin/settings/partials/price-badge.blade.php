@@ -1,13 +1,19 @@
 @php
     use App\Support\PriceBadge;
-    $badge = PriceBadge::current();
+    $badge = $available ? PriceBadge::available() : PriceBadge::current();
+    $kind = $available ? 'available-badge' : 'price-badge';
+    [$min, $max] = $available ? [10, 16] : [13, 22];
     $control = 'block h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-sm';
 @endphp
-<form id="price-badge-settings" method="POST" action="{{ route('admin.settings.price-badge') }}"
+<form id="{{ $kind }}-settings" method="POST" action="{{ route('admin.settings.'.$kind) }}"
       class="mb-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow">
     @csrf @method('PUT')
-    <h2 class="font-heading text-title-lg">Precio en las tarjetas de propiedades</h2>
-    <p class="mb-sm text-body-md text-on-surface-variant">Así se verá el precio sobre las fotos en todo el sitio. Los tonos muy claros se oscurecen para mantener el texto blanco legible.</p>
+    <h2 class="font-heading text-title-lg">{{ $available ? 'Etiqueta «Disponible»' : 'Precio en las tarjetas de propiedades' }}</h2>
+    <p class="mb-sm text-body-md text-on-surface-variant">
+        @if ($available) La vista previa muestra las tarjetas y el comparador. En la ficha la letra mide 2 px más.
+        @endif
+        Los tonos muy claros se oscurecen para mantener el texto blanco legible.
+    </p>
     <div class="grid gap-sm md:grid-cols-2">
         <div class="grid grid-cols-2 gap-sm">
             @foreach (['start' => 'Color inicial', 'end' => 'Color final'] as $name => $label)
@@ -25,26 +31,33 @@
                     </select>
                 </label>
             @endforeach
-            <label style="grid-column:1 / -1">Tamaño de letra (13 a 22 px)
-                <input type="number" required min="13" max="22" class="{{ $control }}" name="font" value="{{ $badge['font'] }}">
+            <label style="grid-column:1 / -1">Tamaño de letra ({{ $min }} a {{ $max }} px)
+                <input type="number" required min="{{ $min }}" max="{{ $max }}" class="{{ $control }}" name="font" value="{{ $badge['font'] }}">
             </label>
         </div>
         <div class="flex flex-col justify-between rounded-xl bg-surface-container p-md" style="min-height:150px">
             <span class="text-label-md">Vista previa</span>
-            <div class="flex justify-end"><x-price-badge>US$ 195,000</x-price-badge></div>
+            <div class="flex justify-end">
+                @if ($available)
+                    <x-status-chip :status="\App\Enums\PropertyStatus::Available" />
+                @else
+                    <x-price-badge>US$ 195,000</x-price-badge>
+                @endif
+            </div>
         </div>
     </div>
     <div class="mt-md flex flex-wrap items-center gap-sm">
-        <button type="submit" class="h-11 rounded-lg bg-primary-container px-md text-label-md font-semibold text-on-primary">Guardar diseño del precio</button>
+        <button type="submit" class="h-11 rounded-lg bg-primary-container px-md text-label-md font-semibold text-on-primary">{{ $available ? 'Guardar diseño de «Disponible»' : 'Guardar diseño del precio' }}</button>
         <button type="button" class="h-11 rounded-lg border border-outline-variant px-sm text-label-md" data-defaults>Restablecer diseño original</button>
     </div>
 </form>
 <script>
 (() => {
-    const form = document.getElementById('price-badge-settings');
-    const style = form.querySelector('[data-price-badge]').style;
-    const defaults = @json(PriceBadge::DEFAULTS);
-    const sizes = @json(PriceBadge::SIZES);
+    const form = document.getElementById('{{ $kind }}-settings');
+    const style = form.querySelector('[data-price-badge], [data-available-badge]').style;
+    const available = @json($available);
+    const defaults = @json($available ? PriceBadge::AVAILABLE_DEFAULTS : PriceBadge::DEFAULTS);
+    const sizes = @json($available ? PriceBadge::AVAILABLE_SIZES : PriceBadge::SIZES);
     const shapes = @json(PriceBadge::SHAPES);
     const linear = v => v <= 10 ? v / 3294.6 : ((v / 255 + .055) / 1.055) ** 2.4;
     function readable(hex) {
@@ -59,7 +72,11 @@
         style.background = `linear-gradient(115deg, ${readable(fields.start.value)}, ${readable(fields.end.value)})`;
         style.padding = sizes[fields.size.value];
         style.borderRadius = shapes[fields.shape.value];
-        if (fields.font.validity.valid) style.fontSize = `${fields.font.value / 16}rem`;
+        if (fields.font.validity.valid) {
+            const font = fields.font.valueAsNumber;
+            style.fontSize = available ? `${font}px` : `${font / 16}rem`;
+            if (available) style.lineHeight = `${font + 4}px`;
+        }
     }
     form.addEventListener('input', preview);
     form.querySelector('[data-defaults]').addEventListener('click', () => {

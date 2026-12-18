@@ -55,6 +55,21 @@ it('niega el acceso a un rol sin permiso de configuracion', function () {
 |--------------------------------------------------------------------------
 */
 
+it('configura Disponible independientemente del precio y de otros estados', function () {
+    $this->actingAs($this->admin)->get('/admin/configuracion/general')->assertOk()
+        ->assertSee('data-available-badge')->assertSee('padding:2px 8px; font-size:12px');
+    $this->blade('<x-status-chip :status="\App\Enums\PropertyStatus::Available" size="lg" />')
+        ->assertSee('padding:4px 16px; font-size:14px');
+    $values = ['start' => '#123456', 'end' => '#234567', 'size' => 'small', 'shape' => 'rounded', 'font' => 11];
+    $this->put(route('admin.settings.available-badge'), $values)->assertSessionHasNoErrors()->assertRedirect();
+    $this->settings->flush();
+    expect($this->settings->get('available_badge'))->toEqual($values)
+        ->and($this->settings->get('price_badge'))->toBeNull();
+    $this->blade('<x-status-chip :status="\App\Enums\PropertyStatus::Available" />')
+        ->assertSee('padding:1px 6px; font-size:11px')->assertSee('border-radius:10px');
+    $this->blade('<x-status-chip :status="\App\Enums\PropertyStatus::Reserved" />')->assertDontSee('data-available-badge');
+});
+
 it('personaliza el precio sin modificar los demás ajustes', function () {
     $this->actingAs($this->admin)->get('/admin/configuracion/general')->assertOk()
         ->assertSee('Guardar diseño del precio')->assertSee('border-radius:999px')->assertSee('font-size:1.0625rem');
