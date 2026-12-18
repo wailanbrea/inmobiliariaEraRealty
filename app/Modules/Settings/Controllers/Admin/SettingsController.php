@@ -3,6 +3,7 @@
 namespace App\Modules\Settings\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
+use App\Modules\Settings\Models\Setting;
 use App\Modules\Settings\Requests\GeneralSettingsRequest;
 use App\Modules\Settings\Requests\MailSettingsRequest;
 use App\Modules\Settings\Requests\SeoSettingsRequest;
@@ -11,6 +12,7 @@ use App\Modules\Settings\Services\MailTestService;
 use App\Modules\Settings\Services\SettingsImageService;
 use App\Modules\Settings\Services\SettingsService;
 use App\Support\Locale;
+use App\Support\PriceBadge;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\View\View;
@@ -48,6 +50,27 @@ class SettingsController extends Controller
             'currency_default', 'currency_usd_to_dop',
             'divisa_enabled', 'divisa_interval_hours', 'divisa_rate_side',
         ]));
+    }
+
+    public function updatePriceBadge(Request $request): RedirectResponse
+    {
+        abort_unless($request->user()->can('manage_settings'), 403);
+        $colors = ['required', 'string', 'regex:/^#[a-fA-F0-9]{6}$/D'];
+        $values = $request->validate([
+            'start' => $colors, 'end' => $colors,
+            'size' => ['required', 'in:'.implode(',', array_keys(PriceBadge::SIZES))],
+            'shape' => ['required', 'in:'.implode(',', array_keys(PriceBadge::SHAPES))],
+            'font' => ['required', 'integer', 'between:13,22'],
+        ]);
+        if (! $this->settings->has('price_badge')) {
+            Setting::firstOrCreate(['key' => 'price_badge'], [
+                'type' => 'json', 'group' => 'general', 'value' => json_encode(PriceBadge::DEFAULTS),
+            ]);
+            $this->settings->flush();
+        }
+        $this->settings->set('price_badge', $values);
+
+        return redirect()->route('admin.settings.general')->with('status', 'Diseño del precio guardado.');
     }
 
     public function updateGeneral(GeneralSettingsRequest $request): RedirectResponse

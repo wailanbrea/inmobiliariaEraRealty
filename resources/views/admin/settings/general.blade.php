@@ -2,6 +2,8 @@
 
 @section('settings')
 
+@include('admin.settings.partials.price-badge')
+
 {{-- Formularios de borrado, fuera del formulario principal para no anidarlos --}}
 @foreach (['site_logo', 'site_logo_dark', 'site_favicon'] as $img)
     @if ($images[$img] ?? null)

@@ -85,9 +85,8 @@
             </div>
 
             {{-- Precio --}}
-            <div class="absolute bottom-sm right-sm rounded bg-surface-container-lowest/90 px-sm py-xs
-                        text-title-lg text-on-surface shadow-sm backdrop-blur">
-                {{ $property->formattedPrice() }}
+            <div class="absolute bottom-sm inset-x-sm flex justify-end">
+                <x-price-badge>{{ $property->formattedPrice() }}</x-price-badge>
             </div>
         </div>
 

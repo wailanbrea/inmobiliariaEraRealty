@@ -55,6 +55,23 @@ it('niega el acceso a un rol sin permiso de configuracion', function () {
 |--------------------------------------------------------------------------
 */
 
+it('personaliza el precio sin modificar los demás ajustes', function () {
+    $this->actingAs($this->admin)->get('/admin/configuracion/general')->assertOk()
+        ->assertSee('Guardar diseño del precio')->assertSee('border-radius:999px')->assertSee('font-size:1.0625rem');
+    $site = $this->settings->get('site_name');
+    $values = ['start' => '#123456', 'end' => '#ffffff', 'size' => 'small', 'shape' => 'rectangle', 'font' => 15];
+    $this->put(route('admin.settings.price-badge'), $values)->assertSessionHasNoErrors()->assertRedirect();
+    $this->settings->flush();
+    expect($this->settings->get('price_badge'))->toEqual($values)
+        ->and($this->settings->get('site_name'))->toBe($site);
+    $this->blade('<x-price-badge>US$ 195,000</x-price-badge>')
+        ->assertSee('linear-gradient(115deg, #123456, #737373)')->assertSee('padding:5px 12px')
+        ->assertSee('font-size:0.9375rem')->assertSee('border-radius:0px');
+    $this->put(route('admin.settings.price-badge'), ['start' => 'red;', 'shape' => 'bad', 'font' => 50] + $values)
+        ->assertSessionHasErrors(['start', 'shape', 'font']);
+    $this->actingAs(userWithRole('editor'))->put(route('admin.settings.price-badge'), $values)->assertForbidden();
+});
+
 it('guarda los datos generales', function () {
     $this->actingAs($this->admin)
         ->put('/admin/configuracion/general', [

@@ -12,8 +12,9 @@ beforeEach(function () {
     $this->settings->flush();
 });
 
-it('crea las 42 claves del catalogo', function () {
-    expect(Setting::count())->toBe(count(SettingsSeeder::definitions()));
+it('crea todas las claves del catálogo sin contar ajustes añadidos por migraciones', function () {
+    $keys = array_column(SettingsSeeder::definitions(), 0);
+    expect(Setting::whereIn('key', $keys)->count())->toBe(count($keys));
 });
 
 it('devuelve el valor por defecto si la clave no existe', function () {
@@ -128,11 +129,12 @@ it('ignora claves que no estan en el catalogo', function () {
 });
 
 it('el seeder es idempotente y respeta los valores ya cambiados', function () {
+    $countBefore = Setting::count();
     $this->settings->set('site_name', 'Nombre del cliente');
 
     $this->seed(SettingsSeeder::class);
     $this->settings->flush();
 
     expect($this->settings->get('site_name'))->toBe('Nombre del cliente')
-        ->and(Setting::count())->toBe(count(SettingsSeeder::definitions()));
+        ->and(Setting::count())->toBe($countBefore);
 });
