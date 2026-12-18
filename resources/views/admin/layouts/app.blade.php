@@ -46,6 +46,8 @@
                 ['photo_library',  'Media',         'admin.media.index', true, 'admin.media.*'],
                 ['article',        'Noticias',      'admin.news.posts.index', true, 'admin.news.*'],
                 ['contact_page',   'Leads',         'admin.leads.index', true, 'admin.leads.*'],
+                ['assignment', 'Solicitudes de publicación', 'admin.submissions.index',
+                    auth()->user()->hasAnyRole(['admin', 'super_admin']), 'admin.submissions.*'],
                 ['badge',          'Agentes',       'admin.agents.index', true, 'admin.agents.*'],
                 ['category',       'Catálogo',      'admin.catalog.types', true, 'admin.catalog.*'],
                 ['description',    'Contenido',     'admin.content.index', true, 'admin.content.*'],

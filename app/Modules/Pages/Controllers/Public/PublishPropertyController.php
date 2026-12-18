@@ -29,6 +29,7 @@ class PublishPropertyController extends Controller
             'property_type_id', 'operation_type', 'province_id', 'location',
             'bedrooms', 'bathrooms', 'area', 'expected_price', 'currency',
         ])->all();
+        $details['locale'] = current_locale();
         $leads->create(LeadSource::PublishProperty, $data, $request, $details);
 
         return to_route(current_locale().'.publish.index')->with('success', __('publish.success'));

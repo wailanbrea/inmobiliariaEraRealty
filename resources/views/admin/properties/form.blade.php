@@ -7,7 +7,7 @@
 @php
     $esNueva = ! $property->exists;
     $accion  = $esNueva
-        ? route('admin.properties.store')
+        ? (isset($submission) ? route('admin.submissions.approve', $submission) : route('admin.properties.store'))
         : route('admin.properties.update', $property);
 
     // Ciudades y sectores ya cargados, para que al reabrir el formulario los
@@ -33,7 +33,7 @@
 @endphp
 
 <div class="mb-md flex items-center justify-between gap-sm">
-    <a href="{{ route('admin.properties.index') }}"
+    <a href="{{ isset($submission) ? route('admin.leads.show', $submission) : route('admin.properties.index') }}"
        class="flex items-center gap-xs text-label-md text-on-surface-variant transition-colors hover:text-secondary">
         <span class="material-symbols-outlined text-[18px]">arrow_back</span>
         {{ __('admin/properties.actions.back') }}
@@ -72,7 +72,14 @@
     </div>
 @endif
 
-<form method="POST" action="{{ $accion }}" x-data="{ tab: 'general', maintenanceCurrency: @js($monedaMantenimiento) }">
+@isset($submission)
+    <div class="mb-md rounded-lg bg-surface-container-low p-sm">
+        <h2 class="text-title-lg">Revisar solicitud #{{ $submission->id }}</h2>
+        <p>Completa el título en español en «{{ __('admin/properties.tabs.content') }}», revisa la dirección y el área de construcción y selecciona las fotos en «{{ __('admin/properties.tabs.media') }}». Al aprobar, la ficha estará disponible de inmediato. Las fotos sin seleccionar se eliminarán.</p>
+        <p>Mensaje privado: {{ $submission->message ?: 'Sin mensaje' }}</p>
+    </div>
+@endisset
+<form method="POST" action="{{ $accion }}" x-data="{ tab: 'general', maintenanceCurrency: @js($monedaMantenimiento) }" @if(isset($submission)) novalidate @endif>
     @csrf
     @if (! $esNueva) @method('PUT') @endif
 
@@ -178,9 +185,14 @@
                 type="select" required :value="$property->property_type_id"
                 :options="$types->pluck('name', 'id')->all()" />
 
+            @isset($submission)
+                <input type="hidden" name="status" value="available">
+                <p>Estado al aprobar: Disponible</p>
+            @else
             <x-admin.field name="status" :label="__('admin/properties.fields.status')"
                 type="select" required :value="$property->status?->value"
                 :options="collect($statuses)->mapWithKeys(fn($s) => [$s->value => $s->label()])->all()" />
+            @endisset
         </div>
 
         <div class="space-y-xs border-t border-outline-variant/30 pt-sm">
@@ -438,6 +450,20 @@
 
         @if ($property->exists)
             <x-admin.image-uploader :property="$property" />
+        @elseif(isset($submission))
+            <p>La primera foto seleccionada será la portada. Las demás fotos sin marcar se eliminarán al aprobar.</p>
+            <input type="hidden" name="reviewed_photos" value="1">
+            <div class="grid grid-cols-2 gap-sm">
+                @forelse($submission->details['photos'] ?? [] as $index => $path)
+                    <label>
+                        <img src="{{ route('admin.leads.photo', [$submission, $index]) }}" alt="Foto {{ $index + 1 }}" class="w-full rounded-lg">
+                        <input type="checkbox" name="selected[]" value="{{ $index }}" @checked(!old('reviewed_photos') || in_array($index, old('selected', [])))>
+                        Publicar foto {{ $index + 1 }}
+                    </label>
+                @empty
+                    <p>La solicitud no incluye fotos.</p>
+                @endforelse
+            </div>
         @else
             {{-- La subida es inmediata, asi que la propiedad tiene que existir
                  antes. Se explica en vez de mostrar un uploader que fallaria. --}}
@@ -533,12 +559,15 @@
             </a>
         @endif
 
+        @isset($submission)
+            <label><input type="checkbox" name="confirm_publication" value="1"> Revisé la ficha y las fotos. Autorizo su publicación y la eliminación de las fotos no seleccionadas.</label>
+        @endisset
         <button type="submit"
                 class="flex items-center gap-xs rounded-lg bg-primary-container px-md py-xs
                        text-label-md font-semibold text-on-primary shadow-sm
                        transition-all hover:shadow-ambient-hover">
             <span class="material-symbols-outlined text-[20px]">save</span>
-            {{ $esNueva ? __('admin/properties.actions.save_draft') : __('admin/properties.actions.save') }}
+            {{ isset($submission) ? 'Aprobar y publicar' : ($esNueva ? __('admin/properties.actions.save_draft') : __('admin/properties.actions.save')) }}
         </button>
     </div>
 </form>

@@ -155,6 +155,9 @@ class PropertyRequest extends FormRequest
 
     protected function prepareForValidation(): void
     {
+        if ($this->routeIs('admin.submissions.approve')) {
+            $this->merge(['status' => PropertyStatus::Available->value]);
+        }
         // Un alquiler sin periodo se queda sin el "/mes" del diseno.
         $operation = OperationType::tryFrom((string) $this->input('operation_type'));
 

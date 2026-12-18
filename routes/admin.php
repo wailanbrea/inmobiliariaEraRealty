@@ -161,6 +161,15 @@ Route::middleware('auth')->group(function () {
     // --- Agentes ---
     Route::get('agentes', [AgentController::class, 'index'])->name('agents.index');
 
+    Route::prefix('solicitudes')->name('submissions.')->middleware('role:super_admin|admin')->group(function () {
+        $controller = \App\Modules\Leads\Controllers\Admin\SubmissionController::class;
+        Route::get('/', [$controller, 'index'])->name('index');
+        Route::get('{lead}/revisar', [PropertyController::class, 'review'])->name('review');
+        Route::post('{lead}/aprobar', [$controller, 'approve'])->name('approve');
+        Route::post('{lead}/rechazar', [$controller, 'reject'])->name('reject');
+        Route::post('{lead}/finalizar', [$controller, 'finish'])->name('finish');
+    });
+
     // --- Leads ---
     Route::prefix('leads')->name('leads.')->group(function () {
         Route::get('/', [LeadController::class, 'index'])->name('index');

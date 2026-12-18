@@ -1,7 +1,9 @@
 @extends('admin.layouts.app')
 @section('title', __('admin/leads.detail').' #'.$lead->id)
 @section('content')
-<a href="{{ route('admin.leads.index') }}" class="mb-md inline-flex items-center gap-xs text-label-md text-secondary"><span class="material-symbols-outlined text-[18px]">arrow_back</span>{{ __('admin/leads.actions.back') }}</a>
+@php $submission = $lead->source === \App\Enums\LeadSource::PublishProperty && auth()->user()->hasAnyRole(['super_admin', 'admin']); @endphp
+<a href="{{ route($submission ? 'admin.submissions.index' : 'admin.leads.index') }}" class="mb-md inline-flex items-center gap-xs text-label-md text-secondary"><span class="material-symbols-outlined text-[18px]">arrow_back</span>{{ $submission ? 'Solicitudes de publicación' : __('admin/leads.actions.back') }}</a>
+@if($errors->any())<p role="alert">{{ $errors->first() }}</p>@endif
 @if(session('success'))<div role="status" class="mb-md rounded-lg bg-tertiary-fixed p-sm">{{ session('success') }}</div>@endif
 <div class="grid gap-md lg:grid-cols-3">
     <section class="space-y-sm rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow lg:col-span-2">
@@ -11,7 +13,7 @@
         @if($lead->details)
             <div class="grid gap-xs rounded-lg bg-surface-container-low p-sm md:grid-cols-2">
                 @foreach($lead->details as $key => $value)
-                    @continue($key === 'photos')
+                    @continue(in_array($key, ['photos','cleanup','decision','reason','reviewer','decided_at','notified_at','locale']))
                     <p><span class="text-caption text-on-surface-variant">{{ $key }}</span><br>{{ is_scalar($value) ? $value : json_encode($value) }}</p>
                 @endforeach
             </div>
@@ -30,6 +32,9 @@
         <details class="rounded-lg border border-outline-variant/40 p-sm"><summary class="cursor-pointer text-label-md">{{ __('admin/leads.fields.technical') }}</summary><dl class="mt-sm text-caption text-on-surface-variant"><dt>IP</dt><dd>{{ $lead->ip_address ?: '-' }}</dd><dt>User agent</dt><dd class="break-all">{{ $lead->user_agent ?: '-' }}</dd><dt>Referrer</dt><dd class="break-all">{{ $lead->referrer_url ?: '-' }}</dd></dl></details>
     </section>
     <aside class="h-fit rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow">
+        @if($submission)
+            @include('admin.leads.decision')
+        @endif
         <form method="POST" action="{{ route('admin.leads.update', $lead) }}" class="space-y-sm">
             @csrf @method('PUT')
             <label class="grid gap-1 text-label-md"><span>{{ __('admin/leads.fields.status') }}</span><select name="status" class="min-h-11 rounded-lg border border-outline-variant px-xs">@foreach($statuses as $status)<option value="{{ $status->value }}" @selected(old('status', $lead->status->value) === $status->value)>{{ $status->value }}</option>@endforeach</select></label>

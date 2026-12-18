@@ -2,6 +2,7 @@
 
 use App\Enums\LeadSource;
 use App\Modules\Leads\Models\Lead;
+use App\Modules\Leads\Mail\PublicationDecision;
 use App\Modules\Locations\Models\Province;
 use App\Modules\Properties\Models\Property;
 use App\Modules\PropertyTypes\Models\PropertyType;
@@ -74,6 +75,67 @@ it('optimiza diez fotos privadas y rechaza excesos y archivos falsos', function 
     $this->actingAs(userWithRole('super_admin'))->get(route('admin.leads.show', $lead))->assertOk()->assertSee($photo);
     $this->get($photo)->assertOk()->assertHeader('Content-Type', 'image/webp');
     $this->get(route('admin.leads.photo', [$lead, 10]))->assertNotFound();
+});
+
+function submissionWithPhotos(): Lead
+{
+    Mail::fake();
+    Storage::fake('local');
+    Storage::fake('public');
+    test()->post('/publica-tu-propiedad', [
+        'name' => 'Eva', 'phone' => '8295550101', 'email' => 'eva@example.com',
+        'form_token' => publishFormToken(), 'property_type_id' => PropertyType::firstOrFail()->id,
+        'operation_type' => 'sale', 'province_id' => Province::firstOrFail()->id,
+        'location' => 'Centro', 'currency' => 'USD', 'consent' => '1',
+        'photos' => [UploadedFile::fake()->image('a.jpg', 640, 480), UploadedFile::fake()->image('b.jpg', 640, 480)],
+    ])->assertSessionHasNoErrors();
+
+    return Lead::firstOrFail();
+}
+
+it('rechaza con confirmación, elimina solo las fotos de esa solicitud y avisa una vez', function () {
+    $lead = submissionWithPhotos();
+    $paths = $lead->details['photos'];
+    Storage::disk('local')->put('lead-photos/otra.webp', 'otra');
+    $url = route('admin.submissions.reject', $lead);
+    $this->actingAs(userWithRole('editor'))->post($url, ['confirm_rejection' => 1])->assertForbidden();
+    $this->actingAs(userWithRole('admin'))->get(route('admin.submissions.index'))->assertOk()->assertSee('Eva');
+    $this->post($url)->assertSessionHasErrors('confirm_rejection');
+    Storage::disk('local')->assertExists($paths);
+    $this->post($url, ['confirm_rejection' => 1, 'reason' => 'Datos incompletos'])->assertRedirect();
+    Storage::disk('local')->assertMissing($paths)->assertExists('lead-photos/otra.webp');
+    expect($lead->refresh()->details['decision'])->toBe('rejected')
+        ->and($lead->details)->not->toHaveKeys(['photos', 'cleanup'])
+        ->and(Property::count())->toBe(0);
+    $this->get(route('admin.leads.photo', [$lead, 0]))->assertNotFound();
+    $this->get(route('admin.submissions.index', ['state' => 'rejected']))->assertSee('Eva');
+    $this->post($url, ['confirm_rejection' => 1])->assertStatus(409);
+    $this->post(route('admin.submissions.finish', $lead))->assertRedirect();
+    Mail::assertSent(PublicationDecision::class, 1);
+    expect((new PublicationDecision($lead))->render())->toContain('Datos incompletos');
+});
+
+it('publica la ficha revisada con portada y evita una segunda decisión', function () {
+    $lead = submissionWithPhotos();
+    $paths = $lead->details['photos'];
+    $this->actingAs(userWithRole('super_admin'))->get(route('admin.submissions.review', $lead))
+        ->assertOk()->assertSee('Aprobar y publicar')->assertSee('8295550101');
+    $data = [
+        'reference_code' => 'SOL-'.$lead->id, 'property_type_id' => $lead->details['property_type_id'],
+        'operation_type' => 'sale', 'currency' => 'USD', 'price' => 150000,
+        'translations' => ['es' => ['title' => 'Apartamento céntrico']],
+        'confirm_publication' => 1, 'reviewed_photos' => 1, 'selected' => [1],
+    ];
+    $this->post(route('admin.submissions.approve', $lead), $data)->assertSessionHasNoErrors()->assertRedirect();
+    $property = $lead->refresh()->property;
+    expect($property->status->value)->toBe('available')->and($property->images)->toHaveCount(1)
+        ->and($property->images->first()->is_main)->toBeTrue();
+    Storage::disk('public')->assertExists($property->images->first()->allPaths());
+    Storage::disk('local')->assertMissing($paths);
+    $this->post(route('admin.submissions.reject', $lead), ['confirm_rejection' => 1])->assertStatus(409);
+    $this->get(route('admin.leads.show', $lead))->assertOk()->assertSee('Aprobada');
+    Mail::assertSent(PublicationDecision::class, 1);
+    expect((new PublicationDecision($lead))->render())->toContain('apartamento-centrico');
 });
 
 it('exige consentimiento y datos basicos de la propiedad', function () {

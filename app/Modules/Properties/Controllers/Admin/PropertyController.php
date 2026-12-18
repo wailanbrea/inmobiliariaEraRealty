@@ -7,6 +7,8 @@ use App\Enums\OperationType;
 use App\Enums\PropertyStatus;
 use App\Http\Controllers\Controller;
 use App\Modules\Agents\Models\Agent;
+use App\Modules\Leads\Models\Lead;
+use App\Enums\LeadSource;
 use App\Modules\Locations\Models\Province;
 use App\Modules\Locations\Models\City;
 use App\Modules\Locations\Models\Sector;
@@ -44,6 +46,28 @@ class PropertyController extends Controller
         ]);
 
         return view('admin.properties.form', $this->formData($property));
+    }
+
+    public function review(Lead $lead): View
+    {
+        $this->authorize('create', Property::class);
+        abort_unless($lead->source === LeadSource::PublishProperty, 404);
+        $details = $lead->details;
+        abort_if(isset($details['decision']) || $lead->property_id, 409);
+        $property = new Property(collect($details)->only([
+            'property_type_id', 'operation_type', 'province_id', 'bedrooms', 'bathrooms', 'currency',
+        ])->all() + [
+            'reference_code' => 'SOL-'.$lead->id,
+            'status' => PropertyStatus::Available,
+            'price' => $details['expected_price'] ?? null,
+            'construction_area' => $details['area'] ?? null,
+            'address' => $details['location'] ?? null,
+            'owner_name' => $lead->name, 'owner_phone' => $lead->phone, 'owner_email' => $lead->email,
+            'internal_notes' => mb_substr((string) $lead->message, 0, 2000),
+        ]);
+        $property->price_period = $property->operation_type?->defaultPeriod();
+
+        return view('admin.properties.form', $this->formData($property) + ['submission' => $lead]);
     }
 
     public function store(PropertyRequest $request): RedirectResponse
