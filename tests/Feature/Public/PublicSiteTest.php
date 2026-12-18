@@ -52,6 +52,27 @@ function propiedadPublicada(array $atributos = [], ?string $titulo = null): Prop
 |--------------------------------------------------------------------------
 */
 
+it('conserva Inversión y permite recolocar y colorear las tres etiquetas por separado', function () {
+    $property = propiedadPublicada(['is_investment' => true, 'status' => PropertyStatus::Available]);
+    $card = '<x-property-card :property="$property" />';
+    $this->blade($card, compact('property'))->assertSeeInOrder([
+        'data-corner="top-left"', 'data-available-badge', 'data-corner="top-right"',
+        'data-investment-badge', '#d9f3f7ff', '#07343d', 'data-corner="bottom-right"', 'data-price-badge',
+    ], false);
+    $this->actingAs(userWithRole('super_admin'));
+    foreach (['price' => '#ffff00', 'investment' => '#102030', 'available' => '#abcdef'] as $kind => $text) {
+        $route = route('admin.settings.'.$kind.'-badge');
+        $values = ['position' => 'bottom-left', 'text' => $text, 'font' => 14] + \App\Support\PriceBadge::DEFAULTS;
+        $this->put($route, $values)->assertSessionHasNoErrors();
+        $this->put($route, ['position' => 'unknown', 'text' => 'bad'] + $values)->assertSessionHasErrors(['position', 'text']);
+    }
+    app(SettingsService::class)->flush();
+    $this->blade($card, compact('property'))->assertSeeInOrder([
+        'data-corner="bottom-left"', 'data-available-badge', 'color:#abcdef',
+        'data-investment-badge', 'color:#102030', 'data-price-badge', 'color:#ffff00',
+    ], false)->assertDontSee('data-corner="top-', false);
+});
+
 it('muestra el inicio con los textos editables', function () {
     $this->get('/')
         ->assertOk()

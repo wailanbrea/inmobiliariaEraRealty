@@ -2,8 +2,9 @@
 
 @section('settings')
 
-@include('admin.settings.partials.price-badge', ['available' => false])
-@include('admin.settings.partials.price-badge', ['available' => true])
+@foreach (['price', 'available', 'investment'] as $type)
+    @include('admin.settings.partials.price-badge', ['type' => $type])
+@endforeach
 
 {{-- Formularios de borrado, fuera del formulario principal para no anidarlos --}}
 @foreach (['site_logo', 'site_logo_dark', 'site_favicon'] as $img)

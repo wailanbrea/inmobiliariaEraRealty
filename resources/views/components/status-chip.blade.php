@@ -18,7 +18,7 @@
     @endphp
     <span data-available-badge {{ $attributes->merge(['class' => "inline-flex items-center font-bold uppercase tracking-wider text-white {$clases}"]) }}
           style="background:{{ \App\Support\PriceBadge::gradient($badge) }};
-                 text-shadow:0 1px 3px #000a;
+                 color:{{ $badge['text'] }}; text-shadow:0 1px 3px #000a;
                  border-radius:{{ \App\Support\PriceBadge::SHAPES[$badge['shape']] }};
                  padding:{{ $sizes[$badge['size']] }}; font-size:{{ $font }}px; line-height:{{ $font + ($size === 'lg' ? 6 : 4) }}px;
                  box-shadow:0 3px 10px #111a3138, inset 0 0 0 1px #ffffff26">

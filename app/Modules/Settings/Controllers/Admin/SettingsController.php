@@ -55,25 +55,30 @@ class SettingsController extends Controller
     public function updatePriceBadge(Request $request): RedirectResponse
     {
         abort_unless($request->user()->can('manage_settings'), 403);
-        $available = $request->route()->getName() === 'admin.settings.available-badge';
-        $key = $available ? 'available_badge' : 'price_badge';
+        [$key, $defaults, $label] = match ($request->route()->getName()) {
+            'admin.settings.available-badge' => ['available_badge', PriceBadge::AVAILABLE_DEFAULTS, 'de «Disponible»'],
+            'admin.settings.investment-badge' => ['investment_badge', PriceBadge::INVESTMENT_DEFAULTS, 'de «Investment»'],
+            default => ['price_badge', PriceBadge::DEFAULTS, 'del precio'],
+        };
         $colors = ['required', 'string', 'regex:/^#[a-fA-F0-9]{6}$/D'];
         $values = $request->validate([
             'start' => $colors, 'end' => $colors,
+            'text' => ['sometimes', ...$colors],
+            'position' => ['sometimes', 'required', 'string', 'in:'.implode(',', array_keys(PriceBadge::POSITIONS))],
             'opacity' => ['integer', 'between:0,100'],
             'size' => ['required', 'in:'.implode(',', array_keys(PriceBadge::SIZES))],
             'shape' => ['required', 'in:'.implode(',', array_keys(PriceBadge::SHAPES))],
-            'font' => ['required', 'integer', $available ? 'between:10,16' : 'between:13,22'],
+            'font' => ['required', 'integer', $key === 'price_badge' ? 'between:13,22' : 'between:10,16'],
         ]);
         if (! $this->settings->has($key)) {
             Setting::firstOrCreate(['key' => $key], [
-                'type' => 'json', 'group' => 'general', 'value' => json_encode($available ? PriceBadge::AVAILABLE_DEFAULTS : PriceBadge::DEFAULTS),
+                'type' => 'json', 'group' => 'general', 'value' => json_encode($defaults),
             ]);
             $this->settings->flush();
         }
         $this->settings->set($key, $values);
 
-        return redirect()->route('admin.settings.general')->with('status', $available ? 'Diseño de «Disponible» guardado.' : 'Diseño del precio guardado.');
+        return redirect()->route('admin.settings.general')->with('status', "Diseño {$label} guardado.");
     }
 
     public function updateGeneral(GeneralSettingsRequest $request): RedirectResponse

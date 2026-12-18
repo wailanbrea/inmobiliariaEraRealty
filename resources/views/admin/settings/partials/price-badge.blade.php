@@ -1,26 +1,38 @@
 @php
     use App\Support\PriceBadge;
-    $badge = $available ? PriceBadge::available() : PriceBadge::current();
-    $kind = $available ? 'available-badge' : 'price-badge';
-    [$min, $max] = $available ? [10, 16] : [13, 22];
+    [$badge, $defaults, $heading, $save] = match ($type) {
+        'available' => [PriceBadge::available(), PriceBadge::AVAILABLE_DEFAULTS, 'Etiqueta «Disponible»', 'Guardar diseño de «Disponible»'],
+        'investment' => [PriceBadge::investment(), PriceBadge::INVESTMENT_DEFAULTS, 'Etiqueta «Inversión / Investment»', 'Guardar diseño de «Investment»'],
+        default => [PriceBadge::current(), PriceBadge::DEFAULTS, 'Precio en las tarjetas de propiedades', 'Guardar diseño del precio'],
+    };
+    $kind = $type.'-badge';
+    $compact = $type !== 'price';
+    [$min, $max] = $compact ? [10, 16] : [13, 22];
     $control = 'block h-11 w-full rounded-lg border border-outline-variant bg-surface-container-lowest px-sm';
 @endphp
 <form id="{{ $kind }}-settings" method="POST" action="{{ route('admin.settings.'.$kind) }}"
       class="mb-md rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow">
     @csrf @method('PUT')
-    <h2 class="font-heading text-title-lg">{{ $available ? 'Etiqueta «Disponible»' : 'Precio en las tarjetas de propiedades' }}</h2>
+    <h2 class="font-heading text-title-lg">{{ $heading }}</h2>
     <p class="mb-sm text-body-md text-on-surface-variant">
-        @if ($available) La vista previa muestra las tarjetas y el comparador. En la ficha la letra mide 2 px más.
-        @endif
-        Los tonos muy claros se oscurecen para mantener el texto blanco legible.
+        La posición se aplica sobre la foto de la tarjeta. Si dos etiquetas comparten esquina, se colocan una debajo de otra.
+        @if ($type === 'available') En la ficha la letra mide 2 px más. @endif
+        Con letras blancas, los fondos muy claros se oscurecen automáticamente.
     </p>
     <div class="grid gap-sm md:grid-cols-2">
         <div class="grid grid-cols-2 gap-sm">
-            @foreach (['start' => 'Color inicial', 'end' => 'Color final'] as $name => $label)
+            @foreach (['start' => 'Color inicial', 'end' => 'Color final', 'text' => 'Color de las letras'] as $name => $label)
                 <label>{{ $label }}
                     <input class="{{ $control }}" style="cursor:pointer;padding:4px;color-scheme:light" type="color" name="{{ $name }}" value="{{ $badge[$name] }}">
                 </label>
             @endforeach
+            <label style="min-width:0">Posición
+                <select name="position" class="{{ $control }}">
+                    @foreach (PriceBadge::POSITIONS as $value => $label)
+                        <option value="{{ $value }}" @selected($badge['position'] === $value)>{{ $label }}</option>
+                    @endforeach
+                </select>
+            </label>
             <div style="grid-column:1 / -1">
                 <label for="{{ $kind }}-opacity">Opacidad del fondo</label>
                 <output for="{{ $kind }}-opacity">{{ $badge['opacity'] }} %</output>
@@ -43,11 +55,13 @@
                 <input type="number" required min="{{ $min }}" max="{{ $max }}" class="{{ $control }}" name="font" value="{{ $badge['font'] }}">
             </label>
         </div>
-        <div class="flex flex-col justify-between rounded-xl bg-surface-container p-md" style="min-height:150px;background:linear-gradient(155deg,#f1f5fa 30%,#8296aa 75%,#425873)">
+        <div class="flex flex-col gap-xs">
             <span class="text-label-md">Vista previa</span>
-            <div class="flex justify-end">
-                @if ($available)
+            <div data-preview class="flex rounded-xl p-sm" style="aspect-ratio:3/2;background:linear-gradient(155deg,#f1f5fa 30%,#8296aa 75%,#425873)">
+                @if ($type === 'available')
                     <x-status-chip :status="\App\Enums\PropertyStatus::Available" />
+                @elseif ($type === 'investment')
+                    <x-investment-badge />
                 @else
                     <x-price-badge>US$ 195,000</x-price-badge>
                 @endif
@@ -55,28 +69,32 @@
         </div>
     </div>
     <div class="mt-md flex flex-wrap items-center gap-sm">
-        <button type="submit" class="h-11 rounded-lg bg-primary-container px-md text-label-md font-semibold text-on-primary">{{ $available ? 'Guardar diseño de «Disponible»' : 'Guardar diseño del precio' }}</button>
+        <button type="submit" class="h-11 rounded-lg bg-primary-container px-md text-label-md font-semibold text-on-primary">{{ $save }}</button>
         <button type="button" class="h-11 rounded-lg border border-outline-variant px-sm text-label-md" data-defaults>Restablecer diseño original</button>
     </div>
 </form>
 <script>
 (() => {
     const form = document.getElementById('{{ $kind }}-settings');
-    const style = form.querySelector('[data-price-badge], [data-available-badge]').style;
-    const available = @json($available);
-    const defaults = @json($available ? PriceBadge::AVAILABLE_DEFAULTS : PriceBadge::DEFAULTS);
-    const sizes = @json($available ? PriceBadge::AVAILABLE_SIZES : PriceBadge::SIZES);
+    const frame = form.querySelector('[data-preview]');
+    const style = frame.firstElementChild.style;
+    const compact = @json($compact);
+    const defaults = @json($defaults);
+    const sizes = @json($compact ? PriceBadge::AVAILABLE_SIZES : PriceBadge::SIZES);
     const shapes = @json(PriceBadge::SHAPES);
     const linear = v => v <= 10 ? v / 3294.6 : ((v / 255 + .055) / 1.055) ** 2.4;
     function readable(hex, alpha) {
         const rgb = hex.slice(1).match(/../g).map(n => parseInt(n, 16));
         for (let percent = 100; percent >= 0; percent -= 5) {
             const [r,g,b] = rgb.map(v => Math.round(v * percent / 100));
-            if (.2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b) <= .1833) return `rgba(${r},${g},${b},${alpha})`;
+            if (form.elements.text.value !== '#ffffff' || .2126 * linear(r) + .7152 * linear(g) + .0722 * linear(b) <= .1833) return `rgba(${r},${g},${b},${alpha})`;
         }
     }
     function preview() {
         const fields = form.elements;
+        style.color = fields.text.value;
+        frame.style.alignItems = fields.position.value.startsWith('top') ? 'flex-start' : 'flex-end';
+        frame.style.justifyContent = fields.position.value.endsWith('left') ? 'flex-start' : 'flex-end';
         const percent = `${fields.opacity.value} %`;
         form.querySelector('output').value = percent;
         fields.opacity.setAttribute('aria-valuetext', percent);
@@ -86,8 +104,8 @@
         style.borderRadius = shapes[fields.shape.value];
         if (fields.font.validity.valid) {
             const font = fields.font.valueAsNumber;
-            style.fontSize = available ? `${font}px` : `${font / 16}rem`;
-            if (available) style.lineHeight = `${font + 4}px`;
+            style.fontSize = compact ? `${font}px` : `${font / 16}rem`;
+            if (compact) style.lineHeight = `${font + 4}px`;
         }
     }
     form.addEventListener('input', preview);
