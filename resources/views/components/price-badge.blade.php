@@ -4,7 +4,8 @@
 @endphp
 <span data-price-badge style="
     display:inline-block; max-width:100%; overflow-wrap:anywhere; text-align:center;
-    background:linear-gradient(115deg, {{ PriceBadge::readable($badge['start']) }}, {{ PriceBadge::readable($badge['end']) }});
+    background:{{ PriceBadge::gradient($badge) }};
+    text-shadow:0 1px 3px #000a;
     border-radius:{{ PriceBadge::SHAPES[$badge['shape']] }};
     padding:{{ PriceBadge::SIZES[$badge['size']] }};
     color:#fff; font-size:{{ $badge['font'] / 16 }}rem; font-weight:600; line-height:1.3;

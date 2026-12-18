@@ -5,6 +5,7 @@ namespace App\Support;
 class PriceBadge
 {
     public const DEFAULTS = [
+        'opacity' => 85,
         'start' => '#26324f', 'end' => '#117f95', 'size' => 'medium', 'shape' => 'oval', 'font' => 17,
     ];
 
@@ -22,6 +23,12 @@ class PriceBadge
     public static function current(): array
     {
         return (array) setting('price_badge') + self::DEFAULTS;
+    }
+
+    public static function gradient(array $badge): string
+    {
+        $alpha = sprintf('%02x', round($badge['opacity'] * 255 / 100));
+        return 'linear-gradient(115deg, '.self::readable($badge['start']).$alpha.', '.self::readable($badge['end']).$alpha.')';
     }
 
     // Conservar el matiz y oscurecer solo los colores que dificultan leer el blanco.

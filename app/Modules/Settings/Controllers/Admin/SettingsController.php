@@ -60,6 +60,7 @@ class SettingsController extends Controller
         $colors = ['required', 'string', 'regex:/^#[a-fA-F0-9]{6}$/D'];
         $values = $request->validate([
             'start' => $colors, 'end' => $colors,
+            'opacity' => ['integer', 'between:0,100'],
             'size' => ['required', 'in:'.implode(',', array_keys(PriceBadge::SIZES))],
             'shape' => ['required', 'in:'.implode(',', array_keys(PriceBadge::SHAPES))],
             'font' => ['required', 'integer', $available ? 'between:10,16' : 'between:13,22'],

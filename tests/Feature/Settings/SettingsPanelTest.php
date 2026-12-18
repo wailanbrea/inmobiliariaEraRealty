@@ -80,11 +80,25 @@ it('personaliza el precio sin modificar los demás ajustes', function () {
     expect($this->settings->get('price_badge'))->toEqual($values)
         ->and($this->settings->get('site_name'))->toBe($site);
     $this->blade('<x-price-badge>US$ 195,000</x-price-badge>')
-        ->assertSee('linear-gradient(115deg, #123456, #737373)')->assertSee('padding:5px 12px')
+        ->assertSee('linear-gradient(115deg, #123456d9, #737373d9)')->assertSee('padding:5px 12px')
         ->assertSee('font-size:0.9375rem')->assertSee('border-radius:0px');
     $this->put(route('admin.settings.price-badge'), ['start' => 'red;', 'shape' => 'bad', 'font' => 50] + $values)
         ->assertSessionHasErrors(['start', 'shape', 'font']);
     $this->actingAs(userWithRole('editor'))->put(route('admin.settings.price-badge'), $values)->assertForbidden();
+});
+
+it('guarda opacidades independientes y rechaza porcentajes fuera de rango', function () {
+    $this->actingAs($this->admin);
+    foreach (['price-badge' => 0, 'available-badge' => 100] as $kind => $opacity) {
+        $url = route('admin.settings.'.$kind);
+        $data = \App\Support\PriceBadge::AVAILABLE_DEFAULTS;
+        $data['font'] = 14;
+        $this->put($url, ['opacity' => $opacity] + $data)->assertSessionHasNoErrors();
+        $this->put($url, ['opacity' => 101] + $data)->assertSessionHasErrors('opacity');
+    }
+    $this->settings->flush();
+    $this->get('/admin/configuracion/general')->assertOk()
+        ->assertSee('#26324f00, #117f9500')->assertSee('#26324fff, #117f95ff');
 });
 
 it('guarda los datos generales', function () {
