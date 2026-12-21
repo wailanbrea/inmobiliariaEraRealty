@@ -83,8 +83,24 @@
             })();
         </script>
     </section>
-    @foreach(['es' => 'Espanol', 'en' => 'English'] as $locale => $label)
+    <div class="rounded-lg bg-surface-container-low p-sm">
+        <label class="flex items-center gap-xs font-semibold">
+            <input type="checkbox" id="auto-news" checked autocomplete="off">
+            Generar la versión en inglés al guardar
+        </label>
+        <p>Escribe la noticia en español una sola vez. Al editar se traducirán los campos que cambies en español. Desmarca esta opción si prefieres mantener el inglés manualmente.</p>
+        <p class="text-caption">La primera vez se descargará el traductor (unos 17 MB). El texto se traduce en tu dispositivo.</p>
+        <noscript>Activa JavaScript para traducir automáticamente o introduce la versión inglesa manualmente.</noscript>
+    </div>
+    @foreach(['es' => 'Español', 'en' => 'Inglés'] as $locale => $label)
         @php $translation = $post->translations->firstWhere('locale', $locale); @endphp
+        @if($locale === 'en')
+            <div class="space-y-sm">
+                <button type="button" id="translate-news" class="rounded-lg border border-outline-variant p-sm text-secondary">Traducir y revisar antes de guardar</button>
+                <p id="translation-status" role="status" class="text-body-md"></p>
+                <details id="english-news" @if($errors->any()) open @endif>
+                    <summary class="cursor-pointer p-sm text-label-md">Ver o editar la versión en inglés (opcional)</summary>
+        @endif
         <section class="space-y-sm rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow">
             <h2 class="text-title-lg">{{ $label }}</h2>
             <div class="grid gap-sm md:grid-cols-2" style="align-items:start">
@@ -104,8 +120,13 @@
             <label class="grid gap-1"><span>{{ __('admin/news.fields.content') }}</span><textarea name="content_{{ $locale }}" rows="14" @required($locale === 'es') class="rounded-lg border px-xs py-xs font-mono text-body-md">{{ old('content_'.$locale, $translation?->content) }}</textarea></label>
             <div class="grid gap-sm md:grid-cols-2"><label class="grid gap-1"><span>{{ __('admin/news.fields.seo_title') }}</span><input name="meta_title_{{ $locale }}" value="{{ old('meta_title_'.$locale, $translation?->meta_title) }}" class="min-h-11 rounded-lg border px-xs"></label><label class="grid gap-1"><span>{{ __('admin/news.fields.seo_description') }}</span><input name="meta_description_{{ $locale }}" value="{{ old('meta_description_'.$locale, $translation?->meta_description) }}" class="min-h-11 rounded-lg border px-xs"></label></div>
         </section>
+        @if($locale === 'en')
+                </details>
+            </div>
+        @endif
     @endforeach
-    <button class="w-full rounded-lg bg-primary-container px-md py-sm font-semibold text-on-primary">{{ __('admin/news.actions.save') }}</button>
+    <button type="submit" class="w-full rounded-lg bg-primary-container px-md py-sm font-semibold text-on-primary">{{ __('admin/news.actions.save') }}</button>
 </form>
+<script src="{{ asset('news-translation.js') }}" defer></script>
 @if($post->exists)<form method="POST" action="{{ route('admin.news.posts.destroy', $post) }}" class="mt-md">@csrf @method('DELETE')<button class="rounded-lg border border-error px-md py-sm text-error">{{ __('admin/news.actions.delete') }}</button></form>@endif
 @endsection
