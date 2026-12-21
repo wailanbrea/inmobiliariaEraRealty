@@ -20,7 +20,13 @@ class NewsPostRequest extends FormRequest
             'status' => ['required', Rule::enum(NewsStatus::class)],
             'is_featured' => ['nullable', 'boolean'],
             'published_at' => ['nullable', 'date', 'required_if:status,'.NewsStatus::Scheduled->value],
-            'featured_image' => ['nullable', 'string', 'max:255'],
+            'featured_image' => ['bail', 'nullable', 'file', 'max:8192', 'mimes:jpg,jpeg,png,webp',
+                function ($attribute, $file, $fail) {
+                    $size = @getimagesize($file->getRealPath());
+                    if (! $size || $size[0] * $size[1] > 25000000) {
+                        $fail('Selecciona una imagen válida de hasta 25 megapíxeles.');
+                    }
+                }],
             'title_es' => ['required', 'string', 'max:200'],
             'slug_es' => ['nullable', 'string', 'max:220'],
             'excerpt_es' => ['nullable', 'string', 'max:500'],
@@ -33,6 +39,14 @@ class NewsPostRequest extends FormRequest
             'content_en' => ['nullable', 'required_with:title_en', 'string', 'max:200000'],
             'meta_title_en' => ['nullable', 'string', 'max:70'],
             'meta_description_en' => ['nullable', 'string', 'max:170'],
+        ];
+    }
+
+    public function messages(): array
+    {
+        return [
+            'featured_image.max' => 'La portada no puede superar los 8 MB.',
+            'featured_image.mimes' => 'Selecciona una imagen JPG, PNG o WebP.',
         ];
     }
 }

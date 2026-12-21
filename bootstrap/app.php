@@ -2,6 +2,7 @@
 
 use App\Http\Middleware\DetectBrowserLocale;
 use App\Http\Middleware\ForcePasswordChange;
+use App\Http\Middleware\RefreshExchangeRate;
 use App\Http\Middleware\SetLocale;
 use Illuminate\Foundation\Application;
 use Illuminate\Foundation\Configuration\Exceptions;
@@ -58,7 +59,7 @@ return Application::configure(basePath: dirname(__DIR__))
         // Una contrasena generada por otra persona solo puede servir para
         // entrar una vez. Deja pasar la pantalla de cambio y el cierre de
         // sesion; todo lo demas redirige alli.
-        $middleware->web(append: [ForcePasswordChange::class]);
+        $middleware->web(append: [ForcePasswordChange::class, RefreshExchangeRate::class]);
 
         $middleware->alias([
             'set.locale' => SetLocale::class,

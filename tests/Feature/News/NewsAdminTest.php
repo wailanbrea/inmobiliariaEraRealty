@@ -3,6 +3,8 @@
 use App\Enums\NewsStatus;
 use App\Modules\News\Models\NewsCategory;
 use App\Modules\News\Models\NewsPost;
+use Illuminate\Http\UploadedFile;
+use Illuminate\Support\Facades\Storage;
 
 function newsData(array $overrides = []): array
 {
@@ -15,6 +17,27 @@ function newsData(array $overrides = []): array
         'content_en' => '<p>Safe content.</p>',
     ], $overrides);
 }
+
+it('optimiza la portada, la conserva al editar y permite reemplazarla', function () {
+    Storage::fake('public');
+    $this->actingAs(userWithRole('admin'))->get(route('admin.news.posts.create'))
+        ->assertOk()->assertSee('multipart/form-data')->assertSee('name="featured_image" type="file"', false);
+    $this->post(route('admin.news.posts.store'), newsData([
+        'featured_image' => UploadedFile::fake()->image('portada.png', 2400, 1200),
+    ]))->assertSessionHasNoErrors();
+    $post = NewsPost::firstOrFail();
+    $path = $post->featured_image;
+    $image = getimagesizefromstring(Storage::disk('public')->get($path));
+    expect($image['mime'])->toBe('image/webp')->and($image[0])->toBe(1920)->and($image[1])->toBe(960);
+    $url = route('admin.news.posts.update', $post);
+    $this->put($url, newsData())->assertSessionHasNoErrors();
+    expect($post->refresh()->featured_image)->toBe($path);
+    $this->put($url, newsData(['featured_image' => UploadedFile::fake()->createWithContent('falsa.jpg', 'texto')]))
+        ->assertSessionHasErrors('featured_image');
+    $this->put($url, newsData(['featured_image' => UploadedFile::fake()->image('foto.jpg')]))->assertSessionHasNoErrors();
+    expect($post->refresh()->featured_image)->not->toBe($path);
+    Storage::disk('public')->assertExists($post->featured_image);
+});
 
 it('protege la administracion de noticias', function () {
     $this->get('/admin/noticias')->assertRedirect(route('admin.login'));

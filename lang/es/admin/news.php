@@ -19,7 +19,7 @@ return [
         'status' => 'Estado',
         'published_at' => 'Fecha de publicación',
         'featured' => 'Destacada',
-        'image' => 'Ruta de imagen destacada',
+        'image' => 'Imagen de portada',
         'seo_title' => 'Título SEO',
         'seo_description' => 'Descripción SEO',
     ],

@@ -152,6 +152,7 @@
                     :help="$tieneClave ? 'Hay una clave guardada. Déjalo vacío para conservarla.' : 'Introduce la clave para activar la consulta automática.'" />
             </div>
             @if ($proximaConsulta)
+                <p class="text-caption text-on-surface-variant">Al vencer el intervalo, la primera visita al sitio o al panel actualiza la tasa. Si Divisa.do no responde, se conserva la última tasa válida.</p>
                 <div x-data="{ seconds: 0, timer: null, init() { const target = Date.parse(this.$el.dataset.next); const tick = () => { this.seconds = Math.max(0, Math.ceil((target - Date.now()) / 1000)) }; tick(); this.timer = setInterval(tick, 1000) }, destroy() { clearInterval(this.timer) } }"
                      data-next="{{ $proximaConsulta->toIso8601String() }}" class="text-body-md text-on-surface-variant">
                     Próxima consulta: <strong x-text="seconds > 0 ? Math.floor(seconds / 3600) + ' h ' + Math.floor(seconds % 3600 / 60) + ' min ' + seconds % 60 + ' s' : 'pendiente de ejecución'"></strong>

@@ -25,6 +25,8 @@ class DivisaRateService
     public function updateIfDue(): bool
     {
         return Cache::lock('divisa-rate-update', 60)->get(function () {
+            // Otra petición o el programador pudo completar la consulta antes del bloqueo.
+            $this->settings->flush();
             $next = $this->nextAttempt();
             if (! $next || $next->isFuture()) {
                 return false;
@@ -39,7 +41,7 @@ class DivisaRateService
                     throw new \RuntimeException('Tipo de tasa no válido.');
                 }
 
-                $response = Http::timeout(12)->acceptJson()->withHeaders(['User-Agent' => 'EraRealty/1.0'])
+                $response = Http::connectTimeout(3)->timeout(8)->acceptJson()->withHeaders(['User-Agent' => 'EraRealty/1.0'])
                     ->withToken($key)
                     ->get('https://api.divisa.do/v1/rates', [
                         'currency' => 'USD', 'freshness' => 'current', 'limit' => 100,

@@ -57,6 +57,7 @@ it('conserva la tasa anterior cuando falla la consulta', function () {
 });
 
 it('muestra venta y compra por separado en el encabezado público', function () {
+    Http::fake(['api.divisa.do/*' => Http::response([], 503)]);
     $this->settings->setMany([
         'divisa_rate_sell' => '62.5678',
         'divisa_rate_buy' => '61.1234',
@@ -74,6 +75,7 @@ it('muestra venta y compra por separado en el encabezado público', function () 
 });
 
 it('guarda la clave cifrada y no la expone en el formulario', function () {
+    Http::fake(['api.divisa.do/*' => Http::response([], 503)]);
     $record = \App\Modules\Settings\Models\Setting::where('key', 'divisa_api_key')->sole();
     expect($record->is_encrypted)->toBeTrue()
         ->and($record->value)->not->toContain('test-key');
@@ -83,4 +85,16 @@ it('guarda la clave cifrada y no la expone en el formulario', function () {
         ->assertOk()
         ->assertSee('Actualización automática con Divisa.do')
         ->assertDontSee('test-key');
+});
+
+it('actualiza al visitar el sitio o el panel solo al vencer el intervalo', function () {
+    Http::fake(['api.divisa.do/*' => Http::response(['data' => [
+        ['entityId' => 'bcrd', 'currency' => 'USD', 'stale' => false, 'buy' => 60.6734, 'sell' => 61.1783],
+    ]])]);
+    $this->get('/informate')->assertOk()->assertSee('RD$ 61.18')->assertSee('RD$ 60.67');
+    $this->actingAs(userWithRole('super_admin'))->get(route('admin.settings.general'))->assertOk()->assertSee('61.1783');
+    Http::assertSentCount(1);
+    $this->travel(361)->minutes();
+    $this->get(route('admin.settings.general'))->assertOk()->assertSee('60.6734');
+    Http::assertSentCount(2);
 });

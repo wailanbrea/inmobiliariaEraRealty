@@ -7,31 +7,59 @@ use App\Modules\News\Models\NewsPost;
 use App\Modules\News\Models\NewsPostTranslation;
 use App\Support\Locale;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
+use Intervention\Image\ImageManager;
 use Mews\Purifier\Facades\Purifier;
 
 class NewsService
 {
     public function create(array $data): NewsPost
     {
-        return DB::transaction(function () use ($data) {
-            $post = NewsPost::create($this->commonData($data) + ['author_id' => auth()->id()]);
-            $this->syncTranslations($post, $data);
-            $this->refreshReadingTime($post);
-
-            return $post->fresh(['translations', 'category', 'author']);
-        });
+        return $this->save(new NewsPost, $data);
     }
 
     public function update(NewsPost $post, array $data): NewsPost
     {
-        return DB::transaction(function () use ($post, $data) {
-            $post->update($this->commonData($data));
-            $this->syncTranslations($post, $data);
-            $this->refreshReadingTime($post);
+        return $this->save($post, $data);
+    }
 
-            return $post->fresh(['translations', 'category', 'author']);
-        });
+    private function save(NewsPost $post, array $data): NewsPost
+    {
+        $attributes = $this->commonData($data);
+        if (! $post->exists) {
+            $attributes['author_id'] = auth()->id();
+        }
+        $path = null;
+        if ($file = $data['featured_image'] ?? null) {
+            try {
+                $webp = ImageManager::gd(decodeAnimation: false, strip: true)
+                    ->read($file->getRealPath())->scaleDown(width: 1920, height: 1920)->toWebp(quality: 82);
+                $path = 'news/'.Str::random(40).'.webp';
+                if (! Storage::disk('public')->put($path, (string) $webp)) {
+                    throw new \RuntimeException('No se pudo escribir la portada.');
+                }
+                $attributes['featured_image'] = $path;
+            } catch (\Throwable $error) {
+                report($error);
+                throw ValidationException::withMessages(['featured_image' => 'No se pudo guardar la portada. Revisa la imagen e inténtalo de nuevo.']);
+            }
+        }
+        try {
+            return DB::transaction(function () use ($post, $data, $attributes) {
+                $post->fill($attributes)->save();
+                $this->syncTranslations($post, $data);
+                $this->refreshReadingTime($post);
+
+                return $post->fresh(['translations', 'category', 'author']);
+            });
+        } catch (\Throwable $error) {
+            if ($path) {
+                Storage::disk('public')->delete($path);
+            }
+            throw $error;
+        }
     }
 
     private function commonData(array $data): array
@@ -47,7 +75,6 @@ class NewsService
             'status' => $status,
             'is_featured' => (bool) ($data['is_featured'] ?? false),
             'published_at' => $publishedAt,
-            'featured_image' => $data['featured_image'] ?? null,
         ];
     }
 
