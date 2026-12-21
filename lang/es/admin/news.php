@@ -13,7 +13,7 @@ return [
     'fields' => [
         'title' => 'Título',
         'slug' => 'Parte final del enlace',
-        'excerpt' => 'Extracto',
+        'excerpt' => 'Resumen de la noticia',
         'content' => 'Contenido HTML',
         'category' => 'Categoría',
         'status' => 'Estado',

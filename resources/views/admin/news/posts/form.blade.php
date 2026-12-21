@@ -95,7 +95,12 @@
                     <small class="text-caption text-on-surface-variant">{{ $translation?->slug ? 'Si lo dejas vacío, se conserva el enlace actual.' : 'Déjalo vacío y se generará automáticamente a partir del título.' }}</small>
                 </label>
             </div>
-            <label class="grid gap-1"><span>{{ __('admin/news.fields.excerpt') }}</span><textarea name="excerpt_{{ $locale }}" rows="2" class="rounded-lg border px-xs py-xs">{{ old('excerpt_'.$locale, $translation?->excerpt) }}</textarea></label>
+            <label class="grid gap-1">
+                <span>{{ __('admin/news.fields.excerpt') }} (opcional)</span>
+                <small class="text-caption text-on-surface-variant">Cuenta en una o dos frases qué aprenderá el lector. Este resumen aparece debajo del título en la lista de noticias. Máximo 500 caracteres.</small>
+                <textarea name="excerpt_{{ $locale }}" rows="3" maxlength="500" class="rounded-lg border px-xs py-xs">{{ old('excerpt_'.$locale, $translation?->excerpt) }}</textarea>
+                <small class="text-caption text-on-surface-variant">Ejemplo: {{ $locale === 'es' ? '¿Vas a comprar tu primera vivienda? Conoce los documentos que necesitas y los gastos que debes prever antes de firmar.' : 'Buying your first home? Find out which documents you need and what costs to expect before you sign.' }}</small>
+            </label>
             <label class="grid gap-1"><span>{{ __('admin/news.fields.content') }}</span><textarea name="content_{{ $locale }}" rows="14" @required($locale === 'es') class="rounded-lg border px-xs py-xs font-mono text-body-md">{{ old('content_'.$locale, $translation?->content) }}</textarea></label>
             <div class="grid gap-sm md:grid-cols-2"><label class="grid gap-1"><span>{{ __('admin/news.fields.seo_title') }}</span><input name="meta_title_{{ $locale }}" value="{{ old('meta_title_'.$locale, $translation?->meta_title) }}" class="min-h-11 rounded-lg border px-xs"></label><label class="grid gap-1"><span>{{ __('admin/news.fields.seo_description') }}</span><input name="meta_description_{{ $locale }}" value="{{ old('meta_description_'.$locale, $translation?->meta_description) }}" class="min-h-11 rounded-lg border px-xs"></label></div>
         </section>
