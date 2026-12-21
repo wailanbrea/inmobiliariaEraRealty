@@ -12,7 +12,7 @@ return [
 
     'fields' => [
         'title' => 'Título',
-        'slug' => 'Slug',
+        'slug' => 'Parte final del enlace',
         'excerpt' => 'Extracto',
         'content' => 'Contenido HTML',
         'category' => 'Categoría',

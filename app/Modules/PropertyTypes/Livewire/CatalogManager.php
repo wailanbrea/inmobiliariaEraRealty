@@ -142,7 +142,7 @@ class CatalogManager extends Component
     {
         return [
             'name.es.required' => 'El nombre en español es obligatorio.',
-            'slug.regex' => 'El slug solo admite minúsculas, números y guiones.',
+            'slug.regex' => 'La parte final del enlace solo admite minúsculas, números y guiones.',
             'slug.unique' => 'Ese slug ya está en uso.',
         ];
     }

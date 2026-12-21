@@ -177,7 +177,7 @@ class PropertyRequest extends FormRequest
     {
         return [
             'translations.es.title.required' => 'El título en español es obligatorio.',
-            'translations.*.slug.regex' => 'El slug solo admite minúsculas, números y guiones.',
+            'translations.*.slug.regex' => 'La parte final del enlace solo admite minúsculas, números y guiones.',
             'property_type_id.required' => 'Elige el tipo de propiedad.',
             'operation_type.required' => 'Elige la operación.',
         ];

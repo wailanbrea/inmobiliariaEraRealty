@@ -139,8 +139,8 @@ return [
         'is_furnished' => 'Amueblada',
 
         'title' => 'Título',
-        'slug' => 'Slug (URL)',
-        'slug_help' => 'Se genera del título. Cambiarlo en una ficha publicada rompe los enlaces compartidos.',
+        'slug' => 'Parte final del enlace',
+        'slug_help' => 'Se genera a partir del título. Si la cambias, los enlaces compartidos podrían dejar de funcionar.',
         'short_description' => 'Descripción corta',
         'short_description_help' => 'Aparece en las tarjetas del listado.',
         'description' => 'Descripción completa',

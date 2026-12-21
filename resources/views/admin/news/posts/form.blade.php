@@ -87,7 +87,14 @@
         @php $translation = $post->translations->firstWhere('locale', $locale); @endphp
         <section class="space-y-sm rounded-xl border border-outline-variant/40 bg-surface-container-lowest p-md ambient-shadow">
             <h2 class="text-title-lg">{{ $label }}</h2>
-            <div class="grid gap-sm md:grid-cols-2"><label class="grid gap-1"><span>{{ __('admin/news.fields.title') }} {{ strtoupper($locale) }}</span><input name="title_{{ $locale }}" value="{{ old('title_'.$locale, $translation?->title) }}" @required($locale === 'es') class="min-h-11 rounded-lg border px-xs"></label><label class="grid gap-1"><span>{{ __('admin/news.fields.slug') }}</span><input name="slug_{{ $locale }}" value="{{ old('slug_'.$locale, $translation?->slug) }}" class="min-h-11 rounded-lg border px-xs"></label></div>
+            <div class="grid gap-sm md:grid-cols-2" style="align-items:start">
+                <label class="grid gap-1"><span>{{ __('admin/news.fields.title') }} {{ strtoupper($locale) }}</span><input name="title_{{ $locale }}" value="{{ old('title_'.$locale, $translation?->title) }}" @required($locale === 'es') class="min-h-11 rounded-lg border px-xs"></label>
+                <label class="grid gap-1">
+                    <span>{{ __('admin/news.fields.slug') }} (opcional)</span>
+                    <input name="slug_{{ $locale }}" value="{{ old('slug_'.$locale, $translation?->slug) }}" placeholder="Ejemplo: consejos-para-comprar" class="min-h-11 rounded-lg border px-xs">
+                    <small class="text-caption text-on-surface-variant">{{ $translation?->slug ? 'Si lo dejas vacío, se conserva el enlace actual.' : 'Déjalo vacío y se generará automáticamente a partir del título.' }}</small>
+                </label>
+            </div>
             <label class="grid gap-1"><span>{{ __('admin/news.fields.excerpt') }}</span><textarea name="excerpt_{{ $locale }}" rows="2" class="rounded-lg border px-xs py-xs">{{ old('excerpt_'.$locale, $translation?->excerpt) }}</textarea></label>
             <label class="grid gap-1"><span>{{ __('admin/news.fields.content') }}</span><textarea name="content_{{ $locale }}" rows="14" @required($locale === 'es') class="rounded-lg border px-xs py-xs font-mono text-body-md">{{ old('content_'.$locale, $translation?->content) }}</textarea></label>
             <div class="grid gap-sm md:grid-cols-2"><label class="grid gap-1"><span>{{ __('admin/news.fields.seo_title') }}</span><input name="meta_title_{{ $locale }}" value="{{ old('meta_title_'.$locale, $translation?->meta_title) }}" class="min-h-11 rounded-lg border px-xs"></label><label class="grid gap-1"><span>{{ __('admin/news.fields.seo_description') }}</span><input name="meta_description_{{ $locale }}" value="{{ old('meta_description_'.$locale, $translation?->meta_description) }}" class="min-h-11 rounded-lg border px-xs"></label></div>

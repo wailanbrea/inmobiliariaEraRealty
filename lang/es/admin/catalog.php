@@ -21,7 +21,7 @@ return [
 
     'fields' => [
         'name' => 'Nombre',
-        'slug' => 'Slug',
+        'slug' => 'Parte final del enlace',
         'slug_help' => 'Se genera del nombre si lo dejas vacío. Aparece en las URL de los filtros.',
         'icon' => 'Icono',
         'icon_help' => 'Nombre de un icono de Material Symbols, por ejemplo: pool, villa, security.',
