@@ -12,26 +12,67 @@
         <label class="grid gap-1"><span>{{ __('admin/news.fields.published_at') }}</span><input type="datetime-local" name="published_at" value="{{ old('published_at', $post->published_at?->format('Y-m-d\TH:i')) }}" class="min-h-11 rounded-lg border px-xs"></label>
         <label class="flex items-center gap-xs pt-md"><input type="checkbox" name="is_featured" value="1" @checked(old('is_featured', $post->is_featured))> {{ __('admin/news.fields.featured') }}</label>
         <div class="grid gap-xs md:col-span-2 lg:col-span-4" style="min-width:0">
-            <label for="cover" class="text-label-md">{{ __('admin/news.fields.image') }}</label>
-            <p id="cover-help">JPG, PNG o WebP · Hasta 8 MB y 25 megapíxeles. Se optimiza a WebP al guardar.</p>
-            <input id="cover" name="featured_image" type="file" accept="image/jpeg,image/png,image/webp"
-                   aria-describedby="cover-help" class="w-full rounded-lg border p-sm" style="min-width:0">
-            @if($post->featured_image)
-                <p>Si no seleccionas otra imagen, se conservará la portada actual.</p>
-            @endif
-            <img id="cover-preview" alt="Vista previa de la portada" class="rounded-lg" style="max-width:100%;max-height:280px"
-                 @if($post->featured_image) src="{{ Storage::disk('public')->url($post->featured_image) }}" @else hidden @endif>
+            <label for="cover" class="text-label-md font-semibold">{{ __('admin/news.fields.image') }}</label>
+            <style>
+                .news-cover { position:relative; display:flex; flex-direction:column; align-items:center;
+                    justify-content:center; gap:10px; text-align:center; padding:24px 14px; min-width:0;
+                    background:linear-gradient(120deg,#f5f8fc,#ecf9fa); border:2px dashed #79b5c2;
+                    border-radius:16px; color:#26324f; }
+                .news-cover:is(:hover,:focus-within,.dragging) { border-color:#117f95; background:#e1f5f7 }
+                .news-cover:focus-within { outline:3px solid #334062; outline-offset:3px }
+                .news-cover input { position:absolute; inset:0; width:100%; height:100%; opacity:0; cursor:pointer }
+                .news-cover input::file-selector-button { cursor:pointer }
+                .news-cover-icon { padding:12px; border-radius:50%; color:#117f95; background:#d9f3f7; font-size:32px }
+                .news-cover-action { display:inline-flex; align-items:center; gap:8px; padding:11px 22px;
+                    background:linear-gradient(115deg,#26324f,#117f95); color:white; border-radius:999px; font-weight:600 }
+                .news-cover:has(#cover-preview:not([hidden])) .news-cover-icon { display:none }
+                #cover-preview { max-width:100%; max-height:260px; object-fit:contain; border-radius:10px }
+                #cover-status { max-width:100%; overflow-wrap:anywhere; font-weight:600 }
+            </style>
+            <div class="news-cover">
+                <span aria-hidden="true" class="material-symbols-outlined news-cover-icon">add_photo_alternate</span>
+                <img id="cover-preview" alt="Vista previa de la portada"
+                     @if($post->featured_image) src="{{ Storage::disk('public')->url($post->featured_image) }}" @else hidden @endif>
+                <p id="cover-status" role="status">{{ $post->featured_image ? 'Portada actual' : 'Arrastra tu imagen aquí o pulsa para elegirla' }}</p>
+                <span class="news-cover-action" aria-hidden="true">
+                    <span class="material-symbols-outlined">cloud_upload</span>
+                    <span id="cover-action">{{ $post->featured_image ? 'Cambiar imagen' : 'Subir imagen' }}</span>
+                </span>
+                <p id="cover-help" class="text-caption">JPG, PNG o WebP · Hasta 8 MB y 25 megapíxeles<br>Se optimiza a WebP al guardar.</p>
+                <input id="cover" name="featured_image" type="file" accept="image/jpeg,image/png,image/webp"
+                       aria-describedby="cover-status cover-help">
+            </div>
+            <button type="button" id="cover-reset" class="text-label-md text-secondary" hidden>
+                {{ $post->featured_image ? 'Conservar portada actual' : 'Quitar selección' }}
+            </button>
         </div>
         <script>
             (() => {
                 const input = document.getElementById('cover');
                 const preview = document.getElementById('cover-preview');
                 const original = preview.getAttribute('src');
+                const status = document.getElementById('cover-status');
+                const action = document.getElementById('cover-action');
+                const reset = document.getElementById('cover-reset');
+                const initial = status.textContent;
+                input.addEventListener('dragenter', () => input.parentElement.classList.add('dragging'));
+                for (const event of ['dragleave', 'drop']) {
+                    input.addEventListener(event, () => input.parentElement.classList.remove('dragging'));
+                }
+                reset.addEventListener('click', () => {
+                    input.value = '';
+                    input.dispatchEvent(new Event('change'));
+                    input.focus();
+                });
                 let url;
                 input.addEventListener('change', () => {
                     if (url) URL.revokeObjectURL(url);
                     const file = input.files[0];
-                    const error = file && file.size > 8388608 ? 'La portada supera los 8 MB.' : '';
+                    const error = file && file.size > 8388608 ? 'La portada supera los 8 MB.' :
+                        file && !['image/jpeg','image/png','image/webp'].includes(file.type) ? 'Selecciona un archivo JPG, PNG o WebP.' : '';
+                    status.textContent = error || file?.name || initial;
+                    action.textContent = file || original ? 'Cambiar imagen' : 'Subir imagen';
+                    reset.hidden = !file;
                     input.setCustomValidity(error);
                     if (error) input.reportValidity();
                     url = file && !error ? URL.createObjectURL(file) : null;
