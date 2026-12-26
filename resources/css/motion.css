@@ -276,16 +276,33 @@
    imagen del hero —que casi siempre es el elemento LCP— empezaria recortada
    y empeoraria la metrica que Google mide. */
 .hero-curtain {
-  clip-path: inset(0 0 0 0);
+  transform: scale(1);
 }
 
 .hero-curtain.is-drawing {
-  animation: hero-curtain 1100ms var(--ease-out-expo) both;
+  animation: hero-curtain 900ms var(--ease-out-expo) both;
 }
 
 @keyframes hero-curtain {
-  from { clip-path: inset(28% 0 0 0); opacity: 0; }
-  to   { clip-path: inset(0 0 0 0);   opacity: 1; }
+  from { transform: scale(1.03); }
+  to   { transform: scale(1); }
+}
+
+.hero-header-hairline {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 1px;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(40, 183, 204, 0.45) 30%,
+    rgba(40, 183, 204, 0.55) 50%,
+    rgba(40, 183, 204, 0.45) 70%,
+    transparent 100%
+  );
 }
 
 /* --- Brillo que recorre el titulo ----------------------------------------- */
@@ -356,9 +373,15 @@
 }
 
 [data-header].is-condensed {
-  background: rgba(255, 255, 255, 0.85);
-  backdrop-filter: blur(12px);
+  background: #ffffff;
+  backdrop-filter: none;
   box-shadow: var(--shadow-ambient-hover);
+}
+
+[data-header].header-dark.is-condensed {
+  background: rgba(11, 21, 34, 0.92);
+  backdrop-filter: blur(16px);
+  box-shadow: 0 8px 28px rgba(0, 0, 0, 0.35);
 }
 
 [data-header].is-condensed > div {

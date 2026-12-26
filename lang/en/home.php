@@ -3,8 +3,11 @@
 return [
 
     'hero' => [
+        'eyebrow' => 'ERA GLOBAL NETWORK · DOMINICAN REPUBLIC',
         'title' => 'Find your next property in the Dominican Republic',
         'subtitle' => 'Buy, rent or invest with professional guidance and verified listings.',
+        'trust' => 'Verified listings · Punta Cana · Santo Domingo · Casa de Campo',
+        'featured_label' => 'Featured',
     ],
 
     'search' => [
@@ -13,6 +16,11 @@ return [
         'any' => 'Any',
         'anywhere' => 'Anywhere',
         'location' => 'Location',
+        'all' => 'All',
+        'buy' => 'Buy',
+        'rent' => 'Rent',
+        'invest' => 'Invest',
+        'more_filters' => 'Area / Sector',
     ],
 
     'featured' => [

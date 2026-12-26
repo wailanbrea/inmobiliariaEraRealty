@@ -20,7 +20,7 @@ gsap.registerPlugin(ScrollTrigger)
  * GSAP y se le desactiva su suavizado de tiempo propio.
  */
 function initSmoothScroll() {
-    const lenis = new Lenis({ lerp: 0.16, wheelMultiplier: 1 })
+    const lenis = new Lenis({ lerp: 0.09, smoothWheel: true, wheelMultiplier: 0.85 })
 
     lenis.on('scroll', ScrollTrigger.update)
 
@@ -149,11 +149,27 @@ function initStrokeDraw() {
 function initHeroDissolve() {
     const scene = document.querySelector('[data-parallax-scene]')
     const content = scene?.querySelector('[data-hero-content]')
+    const media = scene?.querySelector('[data-hero-media]')
+
+    if (media) {
+        gsap.to(media, {
+            scale: 1.14,
+            ease: 'none',
+            scrollTrigger: {
+                trigger: scene,
+                start: 'top top',
+                end: 'bottom top',
+                scrub: true,
+            },
+        })
+    }
+
     if (!content) return
 
     gsap.to(content, {
         opacity: 0,
-        scale: 0.94,
+        y: -28,
+        scale: 0.96,
         ease: 'none',
         scrollTrigger: {
             trigger: scene,
@@ -164,6 +180,13 @@ function initHeroDissolve() {
     })
 }
 
+/**
+ * Scrubbing cuadro por cuadro (arquitectura Costa Lumbre):
+ * - Video all-intra (-g 1 -bf 0) precargado como Blob URL (seekable al 100 %).
+ * - Cuantizacion por cuadro real (FPS = 24, lastFi) + 1 solo seek en vuelo
+ *   encadenado por el evento 'seeked': cero saltos, 60 fps reales.
+ * - Escenario position:sticky calculado por getBoundingClientRect() en gsap.ticker.
+ */
 export function initScrollMotion() {
     initSmoothScroll()
     initParallax()

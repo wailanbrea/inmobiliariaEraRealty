@@ -1,4 +1,4 @@
-@props(['variant' => 'desktop'])
+@props(['variant' => 'desktop', 'dark' => false])
 
 @php
     use App\Support\Locale;
@@ -33,6 +33,28 @@
             @else
                 <a href="{{ $options[$code] }}" hreflang="{{ $code }}"
                    class="rounded-lg px-xs py-1 text-label-md text-on-surface-variant transition-colors hover:text-secondary">
+                    {{ Locale::meta($code)['short'] }}
+                </a>
+            @endif
+        @endforeach
+    </div>
+
+@elseif ($dark)
+
+    <div class="flex items-center gap-1 text-xs font-medium tracking-wide text-white/60"
+         role="group" aria-label="{{ __('common.locale.switch') }}">
+        @foreach (Locale::codes() as $code)
+            @if (! $loop->first)
+                <span aria-hidden="true" class="text-white/25">|</span>
+            @endif
+            @if ($code === $current)
+                <span aria-current="true" class="px-1 font-semibold text-white">
+                    {{ Locale::meta($code)['short'] }}
+                </span>
+            @else
+                <a href="{{ $options[$code] }}" hreflang="{{ $code }}"
+                   title="{{ Locale::meta($code)['name'] }}"
+                   class="px-1 text-white/60 transition-colors hover:text-white">
                     {{ Locale::meta($code)['short'] }}
                 </a>
             @endif

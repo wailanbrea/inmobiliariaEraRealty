@@ -124,11 +124,11 @@
     ];
     $usdSellRate = (float) setting('divisa_rate_sell');
     $usdBuyRate = (float) setting('divisa_rate_buy');
+    $isHome = request()->routeIs('*.home');
 @endphp
 
-{{-- data-header: motion.js lo condensa despues de 120 px y lo restaura bajo
-     80 px (80 -> 64 px de alto, fondo translucido con desenfoque). --}}
-<header data-header class="sticky top-0 z-50 w-full bg-surface-container-lowest shadow-sm">
+{{-- data-header: blanco puro y nítido en portada sin tinte azulado ni backdrop-filter. --}}
+<header data-header class="sticky top-0 z-50 w-full border-b border-outline-variant/25 bg-white shadow-sm">
     <div class="mx-auto flex h-20 w-full max-w-[1480px] items-center justify-between gap-sm
                 px-margin-mobile md:px-gutter">
 

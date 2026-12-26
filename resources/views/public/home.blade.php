@@ -3,98 +3,158 @@
 @section('title', ($hero?->title ?: __('home.hero.title')) . ' · ' . setting('site_name'))
 @section('description', $hero?->subtitle ?: __('home.hero.subtitle'))
 
-@if ($hero?->imageUrl())
+@php
+    $heroDescentFile = file_exists(public_path('videos/hero-descent-opt.mp4'))
+        ? 'videos/hero-descent-opt.mp4'
+        : (file_exists(public_path('videos/hero-descent-clean.mp4')) ? 'videos/hero-descent-clean.mp4' : null);
+    $hasCleanDescent = $heroDescentFile !== null;
+    $aerialPosterUrl = file_exists(public_path('videos/hero-aerial-poster.jpg'))
+        ? asset('videos/hero-aerial-poster.jpg')
+        : $hero?->imageUrl();
+    $balcony4kUrl = file_exists(public_path('videos/hero-balcony-sharp.webp'))
+        ? asset('videos/hero-balcony-sharp.webp')
+        : (file_exists(public_path('videos/hero-balcony-4k.jpg'))
+            ? asset('videos/hero-balcony-4k.jpg')
+            : $hero?->imageUrl());
+@endphp
+
+@if ($aerialPosterUrl)
     @push('head')
-        <link rel="preload" as="image" href="{{ $hero->imageUrl() }}" fetchpriority="high">
+        <link rel="preload" as="image" href="{{ $aerialPosterUrl }}" fetchpriority="high">
+        @if ($balcony4kUrl && $balcony4kUrl !== $aerialPosterUrl)
+            <link rel="preload" as="image" href="{{ $balcony4kUrl }}">
+        @endif
     @endpush
 @endif
 
 @section('content')
 
-{{-- ============================ HERO ============================ --}}
-{{-- Traducido de inicio_era_realty_rd: 85vh, imagen de fondo al 60 % de
-     opacidad sobre primary, degradado desde abajo y buscador de cristal.
-
-     Parallax de TRES capas (el limite que fija docs/13): el fondo baja un
-     30 %, el texto sube un 15 % y el buscador sube un 5 %. Esa diferencia de
-     velocidades es lo que genera la sensacion de profundidad.
-
-     El fondo se agranda un 15 % y se sube un 7,5 % para que al desplazarse no
-     asome su borde inferior. Sin ese margen se veria la franja del `primary`
-     por debajo de la foto. --}}
+{{-- ==================== HERO: ZOOM AÉREO AUTOMÁTICO → BALCÓN 4K + BUSCADOR ==================== --}}
 <section data-parallax-scene
-         class="relative flex min-h-[600px] h-auto w-full flex-col items-center justify-center
-                 px-margin-mobile py-xl md:min-h-[85vh] md:px-gutter md:py-lg">
+         x-data="{
+             arrived: {{ $hasCleanDescent ? 'false' : 'true' }},
+             uiReady: {{ $hasCleanDescent ? 'false' : 'true' }},
+             fallbackTimer: null,
+             init() {
+                 @if ($hasCleanDescent)
+                 if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+                     this.arrived = true;
+                     this.uiReady = true;
+                     return;
+                 }
+                 this.fallbackTimer = setTimeout(() => {
+                     if (!this.arrived) {
+                         this.arrived = true;
+                         this.uiReady = true;
+                     }
+                 }, 4200);
+                 @endif
+             },
+             onEnded() {
+                 clearTimeout(this.fallbackTimer);
+                 this.arrived = true;
+                 setTimeout(() => { this.uiReady = true; }, 180);
+             },
+             replay() {
+                 const v = this.$refs.descentVideo;
+                 if (!v) return;
+                 clearTimeout(this.fallbackTimer);
+                 this.arrived = false;
+                 this.uiReady = false;
+                 v.play().catch(() => { this.arrived = true; this.uiReady = true; });
+             }
+         }"
+         class="relative flex min-h-[calc(100vh-5rem)] w-full flex-col items-center justify-center
+                overflow-hidden bg-[#0b1522] px-margin-mobile pb-24 pt-6 text-center md:px-gutter md:py-16">
 
-    {{-- Las cinco capas del fondo, de atrás hacia delante. El detalle de cada
-         una está en resources/css/motion.css, sección «Hero cinematográfico». --}}
-    <div class="absolute inset-0 z-0 overflow-hidden bg-black">
+    {{-- Fondo: vuelo aéreo limpio de 3.8s → fundido a foto 4K nítida del balcón --}}
+    <div data-hero-media class="pointer-events-none absolute inset-0 z-0 overflow-hidden bg-[#0b1522] will-change-transform">
+        @if ($hasCleanDescent)
+            <video x-ref="descentVideo"
+                   autoplay
+                   muted
+                   playsinline
+                   preload="auto"
+                   poster="{{ $aerialPosterUrl }}"
+                   @ended="onEnded()"
+                   aria-hidden="true"
+                   class="absolute inset-0 size-full transform-gpu object-cover object-center will-change-transform motion-reduce:hidden">
+                <source src="{{ asset($heroDescentFile) }}" type="video/mp4">
+            </video>
 
-        {{-- 1 · Foto: Ken Burns dentro, parallax fuera, cortina al cargar --}}
-        @if ($hero?->imageUrl())
-            {{-- 92 % y no 60 %: el contraste del texto lo resuelve el velo
-                 central (capa 3.b), que cobra solo donde hay letras. Apagar la
-                 foto entera para proteger el centro se paga con el sol y la
-                 villa iluminada, que es justo lo que se quiere lucir. --}}
-            <div data-parallax="30" data-hero-curtain
-                 class="hero-curtain absolute -top-[7.5%] left-0 h-[115%] w-full">
-                <div data-ken-burns
-                     class="size-full bg-cover bg-center"
-                     style="background-image: url('{{ $hero->imageUrl() }}')"
-                     role="img" aria-label="{{ $hero->title }}"></div>
-            </div>
+            {{-- Foto 4K nítida del balcón al terminar el descenso (y respaldo reduced-motion) --}}
+            @if ($balcony4kUrl)
+                <img src="{{ $balcony4kUrl }}" alt="" aria-hidden="true"
+                     :class="arrived ? 'opacity-100' : 'opacity-0 motion-reduce:opacity-100'"
+                     class="absolute inset-0 size-full object-cover object-center transition-opacity duration-500">
+            @endif
+        @elseif ($hero?->imageUrl())
+            <div class="size-full bg-cover bg-center"
+                 style="background-image: url('{{ $hero->imageUrl() }}')"
+                 role="img" aria-label="{{ $hero->title }}"></div>
         @endif
 
-        {{-- 2 · Aurora. Queda solo como fallback si no hay portada; con foto se
-             apaga para no teñir la imagen con el color de marca. --}}
-        <div @class(['hero-aurora', 'hero-aurora--on-image' => $hero?->imageUrl()]) aria-hidden="true"></div>
-
-        {{-- 3 · Grano de película --}}
-        <div class="hero-grain" aria-hidden="true"></div>
-
-        {{-- 3.b · Velo de legibilidad: oscurece el centro, no la foto entera --}}
-        <div class="hero-scrim" aria-hidden="true"></div>
-
-        {{-- Degradado del diseño original: asienta el hero sobre lo que sigue --}}
-        <div class="absolute inset-0 bg-gradient-to-t from-black/35 via-transparent to-black/5"></div>
-
-        {{-- 3.c · Barrido de luz: la animación que mantiene vivo el hero en
-             cualquier momento, no solo al cargar --}}
-        <div class="hero-sweep" aria-hidden="true"></div>
-
-        {{-- 4 · Viñeta --}}
-        <div class="hero-vignette" aria-hidden="true"></div>
-
-        {{-- 5 · Foco del cursor (solo escritorio con puntero fino) --}}
-        <div class="hero-spotlight" data-hero-spotlight aria-hidden="true"></div>
+        {{-- Velo suave de contraste que se asienta al terminar la animación --}}
+        <div :class="uiReady ? 'opacity-100' : 'opacity-20 motion-reduce:opacity-100'"
+             class="absolute inset-0 bg-gradient-to-b from-[#0b1522]/45 via-[#0b1522]/30 to-[#0b1522]/55 transition-opacity duration-1000"
+             aria-hidden="true"></div>
     </div>
 
-    <div data-hero-content
-         class="relative z-10 mx-auto flex w-full max-w-container-max flex-col items-center text-center">
-
-        {{-- La máscara por línea es lo que hace lucir a Playfair Display: el
-             título sube desde debajo de un borde recto en vez de aparecer.
-             El brillo lo recorre una sola vez, 900 ms después. --}}
-        <h1 class="line-mask mb-sm max-w-4xl" data-parallax="-15">
-            <span data-hero-shine
-                  class="hero-shine block font-display text-display-lg-mobile
-                         text-on-primary drop-shadow-lg md:text-display-lg">
+    {{-- Bloque central: Titular + Buscador cristalino con renderizado vectorial nítido (sin transform ni drop-shadow) --}}
+    <div :class="uiReady ? 'opacity-100' : 'opacity-0 pointer-events-none motion-reduce:opacity-100 motion-reduce:pointer-events-auto'"
+         class="relative z-30 mx-auto -mt-2 flex w-full max-w-container-max flex-col items-center
+                transition-opacity duration-700 ease-out md:-mt-4">
+        <h1 class="mb-2 max-w-4xl md:mb-3">
+            <span class="block font-display text-[28px] leading-[1.12] font-bold tracking-tight
+                         text-white [text-shadow:0_2px_22px_rgba(8,16,27,0.75)] sm:text-[46px] md:text-[54px]">
                 {{ $hero?->title ?: __('home.hero.title') }}
             </span>
         </h1>
 
-        <p class="mb-lg max-w-2xl font-body text-body-lg text-on-primary/90 drop-shadow-md"
-           data-parallax="-15">
+        <p class="mb-5 max-w-2xl font-body text-sm font-medium text-white [text-shadow:0_1px_14px_rgba(8,16,27,0.75)] sm:text-base md:mb-7 md:text-lg">
             {{ $hero?->subtitle ?: __('home.hero.subtitle') }}
         </p>
 
-        <x-search-bar class="max-w-4xl" data-parallax="-5" />
+        <x-search-bar dark class="max-w-4xl" />
     </div>
+
+    {{-- Botón discreto para repetir la llegada aérea (icono compacto en móvil, etiqueta en escritorio) --}}
+    @if ($hasCleanDescent)
+        <button type="button"
+                x-show="arrived"
+                x-cloak
+                x-transition.opacity.duration.500ms
+                @click="replay()"
+                aria-label="Repetir llegada aérea"
+                class="absolute bottom-5 left-4 z-10 inline-flex items-center justify-center gap-1.5 rounded-full
+                       border border-white/25 bg-[#0b1522]/45 p-2 text-xs font-medium text-white/90
+                       backdrop-blur-md transition-all hover:border-white/55 hover:bg-[#0b1522]/70 hover:text-white sm:bottom-6 sm:left-6 sm:px-3 sm:py-1.5">
+            <span class="material-symbols-outlined text-[18px] sm:text-[16px]">replay</span>
+            <span class="hidden sm:inline">Ver recorrido</span>
+        </button>
+    @endif
+
+    {{-- Flecha clara hacia abajo para invitar a hacer scroll a Propiedades Destacadas --}}
+    <a href="#destacadas"
+       x-show="uiReady"
+       x-cloak
+       x-transition.opacity.duration.700ms
+       aria-label="{{ __('home.featured.title') }}"
+       class="absolute bottom-5 left-1/2 z-10 -translate-x-1/2 flex flex-col items-center gap-1
+              text-white/90 transition-all hover:text-white">
+        <span class="text-[11px] font-medium uppercase tracking-[0.18em] drop-shadow-sm">
+            Explorar propiedades
+        </span>
+        <span class="flex size-9 items-center justify-center rounded-full border border-white/30
+                     bg-[#0b1522]/45 shadow-md backdrop-blur-md">
+            <span class="material-symbols-outlined animate-bounce text-[22px] leading-none">keyboard_arrow_down</span>
+        </span>
+    </a>
 </section>
 
 {{-- ==================== PROPIEDADES DESTACADAS ==================== --}}
 @if ($featured->isNotEmpty())
-    <section class="mx-auto max-w-container-max px-margin-mobile py-xl md:px-gutter">
+    <section id="destacadas" class="mx-auto max-w-container-max px-margin-mobile py-xl md:px-gutter">
         <div class="mb-lg flex items-end justify-between">
             <div>
                 <h2 class="mb-xs font-heading text-headline-md-mobile text-on-surface md:text-headline-md">
